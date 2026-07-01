@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Maya Viskositas | Fluida Statis</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-deep: #060D1A;
+    --bg-panel: #0D1E35;
+    --bg-card: #112540;
+    --navy: #0A1628;
+    --blue: #1A4A8A;
+    --aqua: #00D4FF;
+    --aqua-dim: rgba(0,212,255,0.15);
+    --amber: #FFB347;
+    --amber-dim: rgba(255,179,71,0.15);
+    --green: #00FF88;
+    --green-dim: rgba(0,255,136,0.15);
+    --white: #E8F4FD;
+    --muted: #6B8FAD;
+    --border: rgba(0,212,255,0.2);
+    --font-display: 'Orbitron', monospace;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--bg-deep);
+    color: var(--white);
+    font-family: var(--font-body);
+  }
+
+  #app {
+    width: 100vw; height: 100vh;
+    display: flex; flex-direction: column;
+    background: linear-gradient(135deg, #060D1A 0%, #0A1628 50%, #0D1E35 100%);
+  }
+
+  /* ── HEADER ── */
+  #header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px;
+    height: 56px; min-height: 56px;
+    background: rgba(10,22,40,0.95);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+  }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .lab-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--aqua), #0088AA);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .lab-title {
+    font-family: var(--font-display);
+    font-size: 14px; font-weight: 700;
+    color: var(--aqua);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .lab-subtitle { font-size: 11px; color: var(--muted); letter-spacing: 0.5px; }
+  .header-badge {
+    font-size: 10px; padding: 3px 10px;
+    border: 1px solid var(--amber);
+    border-radius: 20px; color: var(--amber);
+    font-family: var(--font-display);
+    letter-spacing: 1px;
+  }
+
+  /* ── TABS ── */
+  #tabs {
+    display: flex; align-items: center; gap: 2px;
+    padding: 0 24px;
+    height: 44px; min-height: 44px;
+    background: rgba(13,30,53,0.9);
+    border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    padding: 8px 20px; border: none;
+    background: transparent; cursor: pointer;
+    font-family: var(--font-body); font-size: 13px; font-weight: 500;
+    color: var(--muted); border-radius: 6px 6px 0 0;
+    transition: all 0.2s; position: relative;
+    display: flex; align-items: center; gap: 7px;
+    letter-spacing: 0.3px;
+  }
+  .tab-btn:hover { color: var(--white); background: var(--aqua-dim); }
+  .tab-btn.active {
+    color: var(--aqua);
+    background: linear-gradient(180deg, rgba(0,212,255,0.12) 0%, transparent 100%);
+  }
+  .tab-btn.active::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+    height: 2px; background: var(--aqua);
+    border-radius: 2px 2px 0 0;
+  }
+  .tab-icon { font-size: 15px; }
+
+  /* ── CONTENT AREA ── */
+  #content {
+    flex: 1; overflow: hidden; position: relative;
+  }
+  .tab-panel {
+    display: none; width: 100%; height: 100%;
+  }
+  .tab-panel.active { display: flex; }
+
+  /* ══════════════════════════════
+     TAB 1 – PANDUAN
+  ══════════════════════════════ */
+  #panel-panduan {
+    flex-direction: row; overflow: hidden;
+  }
+  .panduan-sidebar {
+    width: 200px; min-width: 200px;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    padding: 16px 0;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .sidebar-label {
+    font-size: 10px; color: var(--muted);
+    padding: 0 16px 8px; letter-spacing: 1px;
+    text-transform: uppercase; font-weight: 600;
+  }
+  .sidebar-item {
+    padding: 9px 16px; cursor: pointer;
+    font-size: 12.5px; color: var(--muted);
+    border-left: 3px solid transparent;
+    transition: all 0.2s; display: flex; align-items: center; gap: 8px;
+  }
+  .sidebar-item:hover { color: var(--white); background: var(--aqua-dim); }
+  .sidebar-item.active {
+    color: var(--aqua); border-left-color: var(--aqua);
+    background: var(--aqua-dim);
+  }
+  .panduan-main {
+    flex: 1; overflow-y: auto; padding: 16px 26px;
+    scrollbar-width: thin; scrollbar-color: var(--blue) transparent;
+  }
+  .panduan-main::-webkit-scrollbar { width: 4px; }
+  .panduan-main::-webkit-scrollbar-track { background: transparent; }
+  .panduan-main::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 2px; }
+
+  .panduan-section { display: none; }
+  .panduan-section.active { display: block; }
+
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 14px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-num {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--aqua), #0088AA);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 14px; font-weight: 700;
+    color: var(--bg-deep); flex-shrink: 0;
+  }
+  .section-title {
+    font-family: var(--font-display); font-size: 15.5px;
+    color: var(--aqua); letter-spacing: 0.5px;
+  }
+  .section-sub { font-size: 11px; color: var(--muted); }
+
+  .content-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 16px; margin-bottom: 10px;
+  }
+  .content-card h3 {
+    font-size: 13px; font-weight: 600; color: var(--amber);
+    margin-bottom: 7px; display: flex; align-items: center; gap: 7px;
+    letter-spacing: 0.3px;
+  }
+  .content-card p { font-size: 12.5px; line-height: 1.65; color: #C0D8EE; }
+  .content-card ul { padding-left: 18px; }
+  .content-card li { font-size: 12.5px; line-height: 1.7; color: #C0D8EE; }
+
+  .formula-box {
+    background: linear-gradient(135deg, rgba(0,212,255,0.08), rgba(0,136,170,0.05));
+    border: 1px solid var(--aqua); border-radius: 8px;
+    padding: 12px 16px; text-align: center; margin: 10px 0;
+  }
+  .formula {
+    font-family: var(--font-display); font-size: 19px;
+    color: var(--aqua); font-weight: 700; letter-spacing: 2px;
+  }
+  .formula-note { font-size: 11px; color: var(--muted); margin-top: 5px; }
+
+  .keterangan-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px;
+  }
+  .ket-item {
+    background: rgba(255,255,255,0.04); border-radius: 6px;
+    padding: 7px 11px; font-size: 11.5px;
+  }
+  .ket-sym { color: var(--aqua); font-weight: 700; font-family: var(--font-display); font-size: 11.5px; }
+  .ket-desc { color: var(--muted); font-size: 11.5px; }
+
+  .prosedur-step {
+    display: flex; gap: 14px; margin-bottom: 14px; align-items: flex-start;
+  }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+    background: var(--amber-dim); border: 1px solid var(--amber);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: var(--amber);
+    font-family: var(--font-display);
+  }
+  .step-text { font-size: 12.5px; line-height: 1.7; color: #C0D8EE; padding-top: 4px; }
+  .step-text strong { color: var(--white); }
+
+  .info-row {
+    display: flex; gap: 10px; margin-bottom: 12px;
+  }
+  .info-chip {
+    padding: 5px 12px; border-radius: 20px; font-size: 11px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .chip-blue { background: var(--aqua-dim); border: 1px solid rgba(0,212,255,0.3); color: var(--aqua); }
+  .chip-amber { background: var(--amber-dim); border: 1px solid rgba(255,179,71,0.3); color: var(--amber); }
+  .chip-green { background: var(--green-dim); border: 1px solid rgba(0,255,136,0.3); color: var(--green); }
+
+  /* ══════════════════════════════
+     TAB 2 – AKTIVITAS
+  ══════════════════════════════ */
+  #panel-aktivitas {
+    flex-direction: row;
+  }
+
+  .ctrl-header {
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    font-family: var(--font-display); font-size: 11px;
+    color: var(--aqua); letter-spacing: 1px; text-transform: uppercase;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .ctrl-scroll {
+    flex: 1; overflow-y: auto; padding: 14px 18px;
+    scrollbar-width: thin; scrollbar-color: var(--blue) transparent;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .ctrl-scroll::-webkit-scrollbar { width: 3px; }
+  .ctrl-scroll::-webkit-scrollbar-thumb { background: var(--blue); }
+
+  .ctrl-group { }
+  .ctrl-label {
+    font-size: 11px; color: var(--muted); margin-bottom: 10px;
+    letter-spacing: 0.5px; text-transform: uppercase; font-weight: 600;
+  }
+  .ctrl-row {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+  }
+  .ctrl-row label { font-size: 12px; color: var(--white); flex: 1; }
+  .ctrl-val {
+    font-family: var(--font-display); font-size: 12px;
+    color: var(--aqua); width: 56px; text-align: right;
+  }
+
+  input[type=range] {
+    -webkit-appearance: none; width: 100%; height: 4px;
+    background: var(--blue); border-radius: 2px; outline: none;
+    margin: 4px 0;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 14px; height: 14px;
+    border-radius: 50%; background: var(--aqua); cursor: pointer;
+    box-shadow: 0 0 8px rgba(0,212,255,0.6);
+  }
+
+  .fluid-select-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+  }
+  .fluid-btn {
+    padding: 8px 6px; border: 1px solid var(--border);
+    background: transparent; border-radius: 7px; cursor: pointer;
+    font-size: 11px; color: var(--muted); text-align: center;
+    transition: all 0.2s; line-height: 1.4;
+  }
+  .fluid-btn:hover { border-color: var(--aqua); color: var(--aqua); background: var(--aqua-dim); }
+  .fluid-btn.active {
+    border-color: var(--aqua); color: var(--aqua); background: var(--aqua-dim);
+    font-weight: 600;
+  }
+  .fluid-name { font-weight: 600; display: block; }
+  .fluid-eta { font-size: 9.5px; color: var(--muted); }
+  .fluid-btn.active .fluid-eta { color: rgba(0,212,255,0.7); }
+
+  .ball-select-grid {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 7px;
+  }
+  .ball-btn {
+    padding: 8px 4px; border: 1px solid var(--border);
+    background: transparent; border-radius: 7px; cursor: pointer;
+    font-size: 10.5px; color: var(--muted); text-align: center;
+    transition: all 0.2s;
+  }
+  .ball-btn:hover { border-color: var(--amber); color: var(--amber); background: var(--amber-dim); }
+  .ball-btn.active {
+    border-color: var(--amber); color: var(--amber); background: var(--amber-dim); font-weight: 600;
+  }
+
+  .btn-row { display: flex; gap: 8px; }
+  .btn-sim {
+    flex: 1; padding: 10px 8px; border-radius: 8px;
+    border: none; cursor: pointer; font-size: 12px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: all 0.2s; font-family: var(--font-body);
+  }
+  .btn-start {
+    background: linear-gradient(135deg, #00A040, #00CC55);
+    color: #001A0A;
+  }
+  .btn-start:hover { filter: brightness(1.15); transform: translateY(-1px); }
+  .btn-reset {
+    background: linear-gradient(135deg, #8A3A1A, #CC5520);
+    color: #FFF0E0;
+  }
+  .btn-reset:hover { filter: brightness(1.15); transform: translateY(-1px); }
+  .btn-pause {
+    background: linear-gradient(135deg, #1A4A8A, #2266CC);
+    color: #E0F0FF;
+  }
+  .btn-pause:hover { filter: brightness(1.15); transform: translateY(-1px); }
+
+  .data-display {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px;
+  }
+  .data-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .data-row:last-child { border-bottom: none; }
+  .data-key { font-size: 11px; color: var(--muted); }
+  .data-val {
+    font-family: var(--font-display); font-size: 12px; color: var(--green);
+    font-weight: 700;
+  }
+
+  /* Panel collapse */
+  .ctrl-collapse-btn {
+    margin-left: auto;
+    background: rgba(0,212,255,0.12);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--aqua);
+    font-size: 10px; padding: 3px 7px; border-radius: 4px;
+    cursor: pointer; transition: all 0.2s;
+    font-family: var(--font-body);
+    line-height: 1;
+  }
+  .ctrl-collapse-btn:hover { background: rgba(0,212,255,0.25); }
+
+  .sim-controls {
+    width: 280px; min-width: 280px;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    transition: width 0.3s ease, min-width 0.3s ease;
+  }
+  .sim-controls.collapsed {
+    width: 42px; min-width: 42px;
+  }
+  .sim-controls.collapsed .ctrl-scroll { display: none; }
+  .sim-controls.collapsed .ctrl-header {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    justify-content: flex-start;
+    padding: 14px 10px;
+    gap: 0;
+    font-size: 10px;
+    letter-spacing: 2px;
+    flex-direction: column;
+    align-items: center;
+  }
+  .sim-controls.collapsed .ctrl-header .ctrl-collapse-btn {
+    margin-left: 0; margin-top: 8px;
+    writing-mode: horizontal-tb;
+    font-size: 9px; padding: 3px 5px;
+  }
+
+  /* Two-column slider layout */
+  .param-two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .param-col {
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .param-col-header {
+    display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap;
+  }
+  .param-col-label {
+    font-size: 11px; color: var(--white); font-weight: 500;
+  }
+  .param-col-unit {
+    font-size: 9.5px; color: var(--muted);
+  }
+  .param-col .ctrl-val {
+    margin-left: auto; font-size: 11px;
+  }
+
+  /* Sim control bar below canvas */
+  .sim-ctrl-bar {
+    display: flex; gap: 10px; align-items: center;
+    padding: 10px 18px;
+    background: rgba(13,30,53,0.97);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .sim-ctrl-bar .btn-sim {
+    flex: 1; padding: 9px 8px; font-size: 12.5px;
+  }
+  .sim-ctrl-bar .btn-reset {
+    flex: 1.3;
+  }
+
+  .divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+  /* Right: canvas + LKPD */
+  .sim-main {
+    flex: 1; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .sim-canvas-wrap {
+    flex: 1; position: relative; overflow: hidden;
+    background: linear-gradient(180deg, #060D1A 0%, #081525 100%);
+  }
+  #simCanvas { display: block; width: 100%; height: 100%; }
+
+  /* HUD overlays */
+  .sim-hud {
+    position: absolute; top: 12px; right: 14px;
+    display: flex; flex-direction: column; gap: 7px; pointer-events: none;
+  }
+  .hud-box {
+    background: rgba(6,13,26,0.85);
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px;
+    backdrop-filter: blur(6px);
+  }
+  .hud-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+  .hud-val {
+    font-family: var(--font-display); font-size: 16px;
+    color: var(--green); font-weight: 700; line-height: 1.2;
+  }
+  .hud-unit { font-size: 10px; color: var(--muted); }
+
+  .sim-status {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    font-size: 12px; color: var(--muted); pointer-events: none;
+    background: rgba(6,13,26,0.7); padding: 5px 14px; border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+
+  /* LKPD Strip */
+  .lkpd-strip {
+    height: 190px; min-height: 190px;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .lkpd-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 18px; border-bottom: 1px solid var(--border);
+  }
+  .lkpd-title {
+    font-family: var(--font-display); font-size: 10px;
+    color: var(--amber); letter-spacing: 1px;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .lkpd-actions { display: flex; gap: 7px; }
+  .lkpd-btn {
+    padding: 4px 12px; border-radius: 5px; font-size: 11px;
+    cursor: pointer; border: none; font-family: var(--font-body);
+    font-weight: 500; transition: all 0.15s;
+  }
+  .lkpd-btn-catat {
+    background: var(--amber-dim); border: 1px solid var(--amber);
+    color: var(--amber);
+  }
+  .lkpd-btn-catat:hover { background: var(--amber); color: var(--bg-deep); }
+  .lkpd-btn-clear {
+    background: rgba(255,80,80,0.1); border: 1px solid rgba(255,80,80,0.3);
+    color: #FF8080;
+  }
+  .lkpd-btn-clear:hover { background: rgba(255,80,80,0.2); }
+
+  .lkpd-body { flex: 1; overflow-x: auto; overflow-y: hidden; padding: 10px 18px; }
+  .lkpd-table {
+    border-collapse: collapse; font-size: 11.5px; width: 100%;
+    min-width: 600px;
+  }
+  .lkpd-table th {
+    padding: 6px 12px; background: var(--bg-card);
+    color: var(--aqua); font-size: 10.5px; font-weight: 600;
+    border: 1px solid var(--border); text-align: center;
+    letter-spacing: 0.3px; white-space: nowrap;
+  }
+  .lkpd-table td {
+    padding: 5px 12px; text-align: center;
+    border: 1px solid rgba(255,255,255,0.05);
+    color: #C0D8EE; font-size: 11px;
+  }
+  .lkpd-table tr:hover td { background: var(--aqua-dim); }
+  .lkpd-table tr.highlight td { color: var(--green); font-weight: 600; }
+  .empty-lkpd {
+    color: var(--muted); font-size: 12px; padding: 20px; text-align: center;
+  }
+
+  /* Force diagram */
+  #forceDiagram {
+    position: absolute; left: 14px; bottom: 14px;
+    width: 140px; pointer-events: none;
+  }
+
+  /* ══════════════════════════════
+     TAB 3 – PENGEMBANG
+  ══════════════════════════════ */
+  #panel-pengembang {
+    align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 30% 40%, rgba(0,212,255,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 70%, rgba(255,179,71,0.05) 0%, transparent 50%);
+  }
+  .dev-grid {
+    display: grid; grid-template-columns: 360px 1fr;
+    gap: 24px; max-width: 900px; width: 90%; max-height: 88vh;
+    overflow: hidden;
+  }
+  .dev-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 28px;
+    display: flex; flex-direction: column;
+  }
+  .dev-avatar {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--aqua), #0088AA);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; margin-bottom: 16px;
+    box-shadow: 0 0 24px rgba(0,212,255,0.3);
+  }
+  .dev-name {
+    font-family: var(--font-display); font-size: 16px;
+    color: var(--white); margin-bottom: 4px;
+  }
+  .dev-role { font-size: 12px; color: var(--aqua); margin-bottom: 4px; }
+  .dev-inst { font-size: 11.5px; color: var(--muted); margin-bottom: 20px; }
+  .dev-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+  .dev-tag {
+    font-size: 10px; padding: 4px 10px; border-radius: 20px;
+    background: var(--aqua-dim); border: 1px solid rgba(0,212,255,0.3);
+    color: var(--aqua);
+  }
+
+  .ref-list { overflow-y: auto; }
+  .ref-title {
+    font-family: var(--font-display); font-size: 12px; color: var(--amber);
+    letter-spacing: 1px; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .ref-item {
+    padding: 12px 14px; border-radius: 8px; margin-bottom: 9px;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07);
+    font-size: 11.5px; line-height: 1.6; color: #A0BED4;
+    transition: border-color 0.2s;
+  }
+  .ref-item:hover { border-color: rgba(0,212,255,0.2); }
+  .ref-item strong { color: var(--white); display: block; margin-bottom: 2px; }
+  .ref-num { color: var(--aqua); font-weight: 700; font-size: 10px; }
+
+  .copy-notice {
+    margin-top: auto; padding-top: 20px;
+    font-size: 10.5px; color: var(--muted); text-align: center;
+    border-top: 1px solid var(--border); line-height: 1.6;
+  }
+  .copy-notice span { color: var(--aqua); }
+
+  /* GLOW PULSE */
+  @keyframes glow { 0%,100%{opacity:0.6} 50%{opacity:1} }
+  .glow-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--green); display: inline-block;
+    animation: glow 2s ease-in-out infinite;
+    box-shadow: 0 0 8px var(--green);
+  }
+
+  /* Tooltip */
+  .tooltip-btn {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: rgba(0,212,255,0.15); border: 1px solid rgba(0,212,255,0.3);
+    color: var(--aqua); font-size: 10px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 700; position: relative;
+  }
+  .tooltip-btn:hover::after {
+    content: attr(data-tip);
+    position: absolute; bottom: 110%; left: 50%; transform: translateX(-50%);
+    background: var(--bg-deep); border: 1px solid var(--border);
+    color: var(--white); font-size: 10px; padding: 5px 9px;
+    border-radius: 5px; white-space: nowrap; z-index: 999;
+    font-family: var(--font-body); pointer-events: none; font-weight: 400;
+  }
+
+  /* ── SPLASH SCREEN ── */
+  #splash {
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    background: linear-gradient(160deg, #4A006E 0%, #8B0050 30%, #CC3300 65%, #FF8800 100%);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  #splash.hiding {
+    opacity: 0; transform: scale(1.04);
+    pointer-events: none;
+  }
+  .splash-bg-glow {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  }
+  .splash-orb {
+    position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.35;
+    animation: orbFloat 6s ease-in-out infinite alternate;
+  }
+  .splash-orb-1 { width: 400px; height: 400px; background: #FF4499; top: -100px; left: -80px; }
+  .splash-orb-2 { width: 300px; height: 300px; background: #FF6600; bottom: -80px; right: -60px; animation-delay: -3s; }
+  .splash-orb-3 { width: 200px; height: 200px; background: #FFBB00; top: 40%; left: 55%; animation-delay: -1.5s; }
+  @keyframes orbFloat { from{transform:translate(0,0) scale(1)} to{transform:translate(20px,20px) scale(1.1)} }
+
+  .splash-content {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; gap: 0;
+  }
+
+  /* Icon with glass bubble effect */
+  .splash-icon-wrap {
+    width: 260px; height: 260px; position: relative;
+    animation: splashPop 0.8s cubic-bezier(0.34,1.56,0.64,1) both;
+    margin-bottom: 8px;
+  }
+  @keyframes splashPop {
+    from { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+    to   { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .splash-icon-img {
+    width: 100%; height: 100%; object-fit: contain;
+    filter: drop-shadow(0 20px 50px rgba(0,0,0,0.5)) drop-shadow(0 0 30px rgba(255,150,50,0.4));
+  }
+
+  .splash-tagline {
+    font-family: var(--font-body); font-size: 13px;
+    color: rgba(255,255,255,0.75); letter-spacing: 3px;
+    text-transform: uppercase; margin-bottom: 40px;
+    animation: fadeUp 0.8s 0.4s both;
+  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+  /* Progress bar */
+  .splash-progress-wrap {
+    width: 260px; margin-bottom: 10px;
+    animation: fadeUp 0.8s 0.5s both;
+  }
+  .splash-progress-track {
+    height: 4px; background: rgba(255,255,255,0.2);
+    border-radius: 2px; overflow: hidden; margin-bottom: 8px;
+  }
+  .splash-progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #FFE0A0, #FFFFFF, #FFE0A0);
+    border-radius: 2px;
+    transition: width 0.1s linear;
+    box-shadow: 0 0 10px rgba(255,255,255,0.6);
+  }
+  .splash-progress-label {
+    font-family: var(--font-display); font-size: 10px;
+    color: rgba(255,255,255,0.6); letter-spacing: 2px;
+    text-align: center;
+  }
+  .splash-progress-pct {
+    font-family: var(--font-display); font-size: 11px;
+    color: #FFE0A0; font-weight: 700;
+  }
+
+  /* Start button */
+  #btnMulai {
+    display: none;
+    padding: 14px 48px; border: none; border-radius: 50px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,220,150,0.95));
+    color: #4A0030; font-family: var(--font-display);
+    font-size: 14px; font-weight: 900; letter-spacing: 2px;
+    cursor: pointer; margin-top: 10px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3), 0 0 20px rgba(255,200,100,0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+    animation: fadeUp 0.5s both;
+    text-transform: uppercase;
+  }
+  #btnMulai:hover {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 14px 40px rgba(0,0,0,0.4), 0 0 30px rgba(255,200,100,0.6);
+  }
+  #btnMulai:active { transform: scale(0.97); }
+
+  .splash-particles {
+    position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+  }
+  .sp { position: absolute; width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(255,255,255,0.6); animation: spFloat linear infinite; }
+  @keyframes spFloat {
+    0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 1; }
+    100% { transform: translateY(-20vh) scale(1.5); opacity: 0; }
+  }
+
+  /* ══ TAB REFLEKSI ══ */
+  #panel-refleksi {
+    flex-direction: column;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 10% 20%, rgba(0,212,255,0.05) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(0,255,136,0.04) 0%, transparent 50%);
+  }
+  .ref-header {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 24px;
+    background: linear-gradient(135deg, rgba(0,212,255,0.07), rgba(0,255,136,0.04));
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .ref-header-icon { font-size: 28px; filter: drop-shadow(0 0 10px rgba(0,212,255,0.5)); }
+  .ref-header-text { flex: 1; }
+  .ref-header-title {
+    font-family: var(--font-display); font-size: 13px;
+    color: var(--aqua); letter-spacing: 1px; text-transform: uppercase;
+  }
+  .ref-header-sub { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+  .ref-header-badge {
+    font-size: 9px; padding: 3px 10px;
+    border: 1px solid rgba(0,255,136,0.35); border-radius: 20px;
+    color: var(--green); background: rgba(0,255,136,0.07);
+    font-family: var(--font-display); letter-spacing: 0.5px; white-space: nowrap;
+  }
+  .refleksi-wrap {
+    flex: 1; overflow-y: auto;
+    padding: 18px 28px 14px;
+    scrollbar-width: thin; scrollbar-color: var(--blue) transparent;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .refleksi-wrap::-webkit-scrollbar { width: 4px; }
+  .refleksi-wrap::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 2px; }
+  .ref-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 18px 14px 22px;
+    display: flex; flex-direction: column; gap: 8px;
+    position: relative; overflow: hidden; flex-shrink: 0;
+  }
+  .ref-card::before {
+    content: ''; position: absolute;
+    left: 0; top: 0; bottom: 0; width: 4px;
+    border-radius: 12px 0 0 12px;
+  }
+  .ref-card:nth-child(1)::before { background: var(--aqua); }
+  .ref-card:nth-child(2)::before { background: var(--amber); }
+  .ref-card:nth-child(3)::before { background: var(--green); }
+  .ref-card:nth-child(4)::before { background: #C084FC; }
+  .ref-q-num {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-display); font-size: 9px;
+    letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700;
+  }
+  .ref-card:nth-child(1) .ref-q-num { color: var(--aqua); }
+  .ref-card:nth-child(2) .ref-q-num { color: var(--amber); }
+  .ref-card:nth-child(3) .ref-q-num { color: var(--green); }
+  .ref-card:nth-child(4) .ref-q-num { color: #C084FC; }
+  .ref-q-badge { font-size: 9px; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
+  .ref-card:nth-child(1) .ref-q-badge { background: rgba(0,212,255,0.12);  color: var(--aqua); }
+  .ref-card:nth-child(2) .ref-q-badge { background: rgba(255,179,71,0.12); color: var(--amber); }
+  .ref-card:nth-child(3) .ref-q-badge { background: rgba(0,255,136,0.12);  color: var(--green); }
+  .ref-card:nth-child(4) .ref-q-badge { background: rgba(192,132,252,0.12); color: #C084FC; }
+  .ref-q-text {
+    font-size: 12.5px; line-height: 1.65; color: #D0E8F8;
+    font-style: italic; margin: 0;
+  }
+  .ref-q-text em { font-style: normal; font-weight: 600; color: var(--white); }
+  .ref-q-hint {
+    font-size: 11px; color: var(--muted); line-height: 1.5;
+    background: rgba(255,255,255,0.03); border-radius: 6px;
+    padding: 6px 10px; border-left: 2px solid rgba(255,179,71,0.4);
+  }
+  .ref-q-hint::before { content: '💡 Petunjuk: '; color: var(--amber); font-weight: 600; }
+  .ref-textarea {
+    width: 100%; min-height: 80px;
+    background: rgba(6,13,26,0.8);
+    border: 1px solid rgba(0,212,255,0.25);
+    border-radius: 8px;
+    color: var(--white); font-family: var(--font-body);
+    font-size: 12.5px; line-height: 1.65;
+    padding: 10px 13px;
+    resize: vertical; outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    scrollbar-width: thin; scrollbar-color: var(--blue) transparent;
+    display: block;
+  }
+  .ref-textarea::placeholder { color: var(--muted); font-style: italic; font-size: 11.5px; }
+  .ref-textarea:focus {
+    border-color: var(--aqua);
+    box-shadow: 0 0 0 2px rgba(0,212,255,0.18), 0 0 14px rgba(0,212,255,0.12);
+  }
+  .ref-answer-label {
+    font-size: 9.5px; color: var(--muted); letter-spacing: 1px;
+    text-transform: uppercase; font-weight: 600; margin-bottom: 4px;
+  }
+  .ref-footer {
+    flex-shrink: 0; padding: 11px 28px;
+    border-top: 1px solid var(--border);
+    background: rgba(10,22,40,0.95);
+    display: flex; align-items: center; gap: 14px;
+  }
+  .ref-footer-note { flex: 1; font-size: 11px; color: var(--muted); line-height: 1.4; }
+  .ref-footer-note strong { color: var(--white); }
+  .ref-print-btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 22px; border-radius: 8px; border: none;
+    background: linear-gradient(135deg, #0088AA, var(--aqua));
+    color: #060D1A; font-family: var(--font-display);
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.5px;
+    cursor: pointer; white-space: nowrap; text-transform: uppercase;
+    box-shadow: 0 4px 16px rgba(0,212,255,0.3);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .ref-print-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,212,255,0.45); }
+  .ref-print-btn:active { transform: scale(0.97); }
+  .welcome-hero {
+    position: relative; text-align: center;
+    padding: 18px 24px 16px;
+    background: linear-gradient(160deg, rgba(0,212,255,0.06) 0%, rgba(10,22,40,0) 60%);
+    border-radius: 12px; border: 1px solid rgba(0,212,255,0.12);
+    margin-bottom: 12px; overflow: hidden;
+  }
+  .welcome-glow-ring {
+    position: absolute; top: -60px; left: 50%; transform: translateX(-50%);
+    width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .welcome-icon-wrap {
+    font-size: 32px; line-height: 1; margin-bottom: 6px;
+    filter: drop-shadow(0 0 14px rgba(0,212,255,0.5));
+    animation: welcomePulse 3s ease-in-out infinite;
+  }
+  @keyframes welcomePulse {
+    0%, 100% { filter: drop-shadow(0 0 14px rgba(0,212,255,0.5)); transform: scale(1); }
+    50%       { filter: drop-shadow(0 0 24px rgba(0,212,255,0.8)); transform: scale(1.05); }
+  }
+  .welcome-badge {
+    display: inline-block; font-size: 9.5px; letter-spacing: 1.2px;
+    text-transform: uppercase; color: var(--aqua); opacity: 0.7;
+    border: 1px solid rgba(0,212,255,0.25); border-radius: 20px;
+    padding: 3px 11px; margin-bottom: 7px; font-family: var(--font-display);
+  }
+  .welcome-title {
+    font-family: var(--font-display);
+    font-size: clamp(14px, 1.7vw, 18px); font-weight: 700; line-height: 1.35;
+    color: var(--white); margin-bottom: 8px;
+  }
+  .welcome-title-accent { color: var(--aqua); }
+  .welcome-text-container {
+    max-width: 680px; margin: 0 auto 8px auto;
+    line-height: 1.6; font-size: 12px;
+    color: var(--muted); text-align: center;
+  }
+  .welcome-question {
+    font-style: italic; color: var(--aqua); font-weight: 500;
+  }
+  .welcome-action-text {
+    margin-top: 8px; margin-bottom: 4px;
+    font-size: 12px; color: var(--white); text-align: center;
+  }
+  .welcome-tagline strong { color: var(--white); }
+
+  .welcome-cards {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 10px; margin-bottom: 12px;
+  }
+  .wcard {
+    border-radius: 10px; padding: 12px 14px;
+    border: 1px solid; display: flex; flex-direction: column; gap: 6px;
+    position: relative; overflow: hidden;
+  }
+  .wcard::before {
+    content: ''; position: absolute; top: -30px; right: -20px;
+    width: 80px; height: 80px; border-radius: 50%; opacity: 0.07; pointer-events: none;
+  }
+  .wcard-blue  { background: rgba(0,212,255,0.06);   border-color: rgba(0,212,255,0.22); }
+  .wcard-amber { background: rgba(255,179,71,0.06);  border-color: rgba(255,179,71,0.22); }
+  .wcard-green { background: rgba(0,255,136,0.06);   border-color: rgba(0,255,136,0.22); }
+  .wcard-blue::before  { background: var(--aqua); }
+  .wcard-amber::before { background: var(--amber); }
+  .wcard-green::before { background: var(--green); }
+  .wcard-icon  { font-size: 22px; line-height: 1; }
+  .wcard-label {
+    font-size: 8.5px; letter-spacing: 1.5px; text-transform: uppercase;
+    font-family: var(--font-display); font-weight: 700;
+  }
+  .wcard-blue  .wcard-label { color: var(--aqua); }
+  .wcard-amber .wcard-label { color: var(--amber); }
+  .wcard-green .wcard-label { color: var(--green); }
+  .wcard-title {
+    font-size: 12.5px; font-weight: 600; color: var(--white);
+    border-bottom: 1px solid rgba(255,255,255,0.07); padding-bottom: 5px;
+  }
+  .wcard-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+  .wcard-list li {
+    font-size: 11.5px; color: var(--muted); line-height: 1.4;
+    padding-left: 13px; position: relative;
+  }
+  .wcard-list li::before { content: '›'; position: absolute; left: 0; font-weight: 700; }
+  .wcard-blue  .wcard-list li::before { color: var(--aqua); }
+  .wcard-amber .wcard-list li::before { color: var(--amber); }
+  .wcard-green .wcard-list li::before { color: var(--green); }
+
+  .welcome-cta-wrap {
+    background: linear-gradient(135deg, rgba(0,212,255,0.06), rgba(255,179,71,0.04));
+    border: 1px solid rgba(0,212,255,0.18); border-radius: 10px;
+    padding: 12px 18px; text-align: center;
+  }
+  .welcome-cta-label {
+    font-family: var(--font-display); font-size: 12.5px; font-weight: 700;
+    color: var(--white); margin-bottom: 5px; letter-spacing: 0.5px;
+  }
+  .welcome-cta-label::before { content: '— '; color: var(--aqua); }
+  .welcome-cta-label::after  { content: ' —'; color: var(--aqua); }
+  .welcome-cta-sub {
+    font-size: 11.5px; color: var(--muted); margin-bottom: 10px; line-height: 1.5;
+  }
+  .welcome-cta-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .wcta-btn {
+    padding: 9px 22px; border-radius: 7px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; border: none; font-family: var(--font-body);
+    transition: transform 0.15s, box-shadow 0.15s; letter-spacing: 0.3px;
+  }
+  .wcta-btn:hover { transform: translateY(-2px); }
+  .wcta-primary {
+    background: linear-gradient(135deg, var(--aqua), #0088AA);
+    color: #060D1A; box-shadow: 0 4px 14px rgba(0,212,255,0.3);
+  }
+  .wcta-primary:hover { box-shadow: 0 6px 22px rgba(0,212,255,0.45); }
+  .wcta-secondary {
+    background: rgba(255,179,71,0.1); color: var(--amber);
+    border: 1px solid rgba(255,179,71,0.4);
+  }
+  .wcta-secondary:hover {
+    background: rgba(255,179,71,0.18);
+    box-shadow: 0 4px 14px rgba(255,179,71,0.2);
+  }
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-bg-glow">
+    <div class="splash-orb splash-orb-1"></div>
+    <div class="splash-orb splash-orb-2"></div>
+    <div class="splash-orb splash-orb-3"></div>
+  </div>
+  <div class="splash-particles" id="splashParticles"></div>
+  <div class="splash-content">
+    <div class="splash-icon-wrap">
+      <img class="splash-icon-img" src="./Aset/img/splash.png" alt="Lab Virtual Viskositas">
+    </div>
+    <div class="splash-tagline">Fisika SMA &bull; Fase F &bull; Fluida Statis</div>
+    <div class="splash-progress-wrap">
+      <div class="splash-progress-track">
+        <div class="splash-progress-fill" id="splashFill"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="splash-progress-label" id="splashLabel">MEMUAT SUMBER DAYA...</div>
+        <div class="splash-progress-pct" id="splashPct">0%</div>
+      </div>
+    </div>
+    <button id="btnMulai" onclick="enterLab()">▶ MULAI PRAKTIKUM</button>
+  </div>
+</div>
+
+<div id="app">
+  <!-- HEADER -->
+  <div id="header">
+    <div class="header-left">
+      <div class="lab-icon">⚗️</div>
+      <div>
+        <div class="lab-title">Lab Maya Fisika</div>
+        <div class="lab-subtitle">Fluida Statis: Viskositas </div>
+      </div>
+    </div>
+    <div class="header-badge">FASE F • SMA</div>
+  </div>
+
+  <!-- TABS -->
+  <div id="tabs">
+    <button class="tab-btn active" onclick="switchTab('panduan')" id="tab-panduan">
+      <span class="tab-icon">📖</span> Panduan
+    </button>
+    <button class="tab-btn" onclick="switchTab('aktivitas')" id="tab-aktivitas">
+      <span class="tab-icon">🧪</span> Aktivitas Interaktif
+    </button>
+    <button class="tab-btn" onclick="switchTab('refleksi')" id="tab-refleksi">
+      <span class="tab-icon">✍️</span> Refleksi
+    </button>
+    <button class="tab-btn" onclick="switchTab('pengembang')" id="tab-pengembang">
+      <span class="tab-icon">👤</span> Pengembang
+    </button>
+  </div>
+
+  <!-- CONTENT -->
+  <div id="content">
+
+    <!-- ══ TAB 1: PANDUAN ══ -->
+    <div class="tab-panel active" id="panel-panduan">
+      <div class="panduan-sidebar">
+        <div class="sidebar-label">Navigasi</div>
+        <div class="sidebar-item active" onclick="showSection('welcome')" id="sid-welcome">👋 Selamat Datang</div>
+        <div class="sidebar-item" onclick="showSection('materi')" id="sid-materi">📚 Materi Viskositas</div>
+        <div class="sidebar-item" onclick="showSection('hukum')" id="sid-hukum">⚖️ Hukum Stokes</div>
+        <div class="sidebar-item" onclick="showSection('tabel')" id="sid-tabel">📊 Data Viskositas</div>
+        <div class="sidebar-item" onclick="showSection('prosedur')" id="sid-prosedur">📋 Prosedur Kerja</div>
+        <div class="sidebar-item" onclick="showSection('k3')" id="sid-k3">⚠️ K3 Lab</div>
+      </div>
+      <div class="panduan-main">
+
+        <!-- SELAMAT DATANG -->
+<div class="panduan-section active" id="sec-welcome">
+          <div class="welcome-hero">
+            <div class="welcome-glow-ring"></div>
+            <div class="welcome-icon-wrap">⚗️</div>
+            <div class="welcome-badge">Lab Maya Fisika · Fase F · SMA</div>
+            <h1 class="welcome-title">Selamat Datang, Ilmuan Muda!<br><span class="welcome-title-accent">🔬 MISI HARI INI</span></h1>
+            
+            <p class="welcome-text-container">
+              Sebuah bola logam dijatuhkan ke dalam beberapa jenis fluida. Secara fisis, setiap bola akan bergerak ke bawah dengan kecepatan terminal yang berbeda-beda.
+            </p>
+            
+            <p class="welcome-text-container welcome-question">
+              Faktor apakah yang memengaruhinya? Apakah karena ukuran bola, suhu, atau justru karakteristik dari jenis fluidanya?
+            </p>
+            
+            <p class="welcome-text-container">
+              Misi kamu adalah melakukan serangkaian eksperimen, mengumpulkan data secara langsung, lalu menganalisis fenomenanya menggunakan konsep Viskositas dan Hukum Stokes.
+            </p>
+            
+            <div class="welcome-action-text">
+              <strong>Apakah hipotesismu benar? Buktikan melalui percobaan!</strong>
+            </div>
+          </div>
+
+          <!-- 3 KARTU INFORMASI -->
+          <div class="welcome-cards">
+            <div class="wcard wcard-blue">
+              <div class="wcard-icon">🧠</div>
+              <div class="wcard-label">TUJUAN 01</div>
+              <div class="wcard-title">Pahami Konsep</div>
+              <ul class="wcard-list">
+                <li>Viskositas dan Hukum Stokes</li>
+                <li>Diagram gaya-gaya yang bekerja pada benda di dalam fluida.</li>
+                <li>Faktor yang memengaruhi kecepatan terminal.</li>
+                              </ul>
+            </div>
+
+            <div class="wcard wcard-amber">
+              <div class="wcard-icon">🧪</div>
+              <div class="wcard-label">TUJUAN 02</div>
+              <div class="wcard-title">Lakukan Eksperimen</div>
+              <ul class="wcard-list">
+                <li>Variasikan jenis fluida, ukuran bola, dan suhu.</li>
+                <li>Amati gerak benda dan data simulasi.</li>
+                <li>Catat dan bandingkan hasil setiap percobaan.</li>
+                
+              </ul>
+            </div>
+
+            <div class="wcard wcard-green">
+              <div class="wcard-icon">🏆</div>
+              <div class="wcard-label">TUJUAN 03</div>
+              <div class="wcard-title">Analisis Hasil</div>
+              <ul class="wcard-list">
+                <li>Bandingkan teori dengan simulasi.</li>
+                <li>Analisis pengaruh viskositas.</li>
+                <li>Susun kesimpulan berdasarkan data.</li>
+                
+              </ul>
+            </div>
+          </div>
+
+          <!-- CTA -->
+          <div class="welcome-cta-wrap">
+            <div class="welcome-cta-label">Siap Memulai?</div>
+            <p class="welcome-cta-sub">
+              Mulailah dengan membaca materi teori, lalu lanjutkan ke Aktivitas Interaktif untuk melakukan percobaan virtual.
+            </p>
+            <div class="welcome-cta-btns">
+              <button class="wcta-btn wcta-primary" onclick="showSection('materi')">
+                📚 Baca Materi Dulu
+              </button>
+              <button class="wcta-btn wcta-secondary" onclick="switchTab('aktivitas')">
+                🧪 Langsung Praktikum
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- MATERI -->
+        <div class="panduan-section" id="sec-materi">
+          <div class="section-header">
+            <div class="section-num">1</div>
+            <div>
+              <div class="section-title">MATERI VISKOSITAS</div>
+              <div class="section-sub">Konsep dasar hambatan aliran fluida</div>
+            </div>
+          </div>
+          <div class="content-card">
+            <h3>🌊 Apa itu Viskositas?</h3>
+            <p>Viskositas adalah ukuran ketahanan suatu fluida terhadap aliran atau deformasi. Fluida dengan viskositas tinggi (seperti madu, oli) mengalir lebih lambat dibandingkan fluida dengan viskositas rendah (seperti air atau alkohol). Viskositas juga disebut <em>kekentalan</em> fluida.</p>
+          </div>
+          <div class="content-card">
+            <h3>🔬 Penyebab Viskositas</h3>
+            <ul>
+              <li><strong>Kohesi antarmolekul (zat cair):</strong> Gaya tarik-menarik antarmolekul pada zat cair yang menghambat pergerakan relatif antar-lapisan fluida.</li>
+              <li><strong>Transfer momentum(gas):</strong> Tumbukan antara molekul yang bergerak cepat dan molekul yang bergerak lambat pada fase gas, sehingga memperlambat aliran secara keseluruhan.</li>
+              <li><strong>Perubahan suhu:</strong> Faktor eksternal yang memengaruhi kekuatan kohesi dan transfer momentum. Pada zat cair, viskositas menurun saat suhu naik; sebaliknya pada gas, viskositas meningkat saat suhu naik.</li>
+            </ul>
+          </div>
+          <div class="content-card">
+            <h3>📏 Koefisien Viskositas (η)</h3>
+            <p>Koefisien viskositas (eta, η) adalah nilai yang menyatakan besar viskositas suatu fluida, dengan satuan <strong>Pa·s</strong> atau <strong>Ns/m²</strong> (SI), atau <strong>Poise (P)</strong> dalam CGS. 1 Poise = 0,1 Pa·s.</p>
+          </div>
+        </div>
+
+        <!-- HUKUM STOKES -->
+        <div class="panduan-section" id="sec-hukum">
+          <div class="section-header">
+            <div class="section-num">2</div>
+            <div>
+              <div class="section-title">HUKUM STOKES</div>
+              <div class="section-sub">Gaya hambat pada bola yang jatuh dalam fluida</div>
+            </div>
+          </div>
+          <div class="formula-box">
+            <div class="formula"><i>F = 6π η r v</i></div>
+            <div class="formula-note">Gaya Stokes adalah gaya hambatan fluida pada bola berjari-jari <i>r</i> dengan kecepatan <i>v</i></div>
+          </div>
+          <div class="keterangan-grid">
+            <div class="ket-item"><div class="ket-sym"><i>F</i></div><div class="ket-desc">Gaya hambat Stokes (N)</div></div>
+            <div class="ket-item"><div class="ket-sym"><i>η</i> (eta)</div><div class="ket-desc">Koefisien viskositas (Pa·s)</div></div>
+            <div class="ket-item"><div class="ket-sym"><i>r</i></div><div class="ket-desc">Jari-jari bola (m)</div></div>
+            <div class="ket-item"><div class="ket-sym"><i>v</i></div><div class="ket-desc">Kecepatan bola (m/s)</div></div>
+          </div>
+          <div class="content-card">
+            <h3>⚡ Kecepatan Terminal</h3>
+            <p>Saat bola jatuh dalam fluida, tiga gaya bekerja: berat (<i>W</i>), gaya apung/Archimedes (<i>FA</i>), dan gaya Stokes (<i>F</i>). Saat bola bergerak dengan kecepatan konstan, gaya-gaya seimbang:</p>
+          </div>
+          <div class="formula-box">
+            <div class="formula" style="font-size:15px"><i>v</i><sub><i>t</i></sub> = <i>2r²(ρ<sub>b</sub> − ρ<sub>f</sub>)g / 9η</i></div>
+            <div class="formula-note">Kecepatan terminal bola dalam fluida viskos</div>
+          </div>
+          <div class="keterangan-grid">
+            <div class="ket-item"><div class="ket-sym"><i>v<sub>t</sub></i></div><div class="ket-desc">Kecepatan terminal (m/s)</div></div>
+            <div class="ket-item"><div class="ket-sym"><i>ρ<sub>b</sub></i></div><div class="ket-desc">Massa jenis bola (kg/m³)</div></div>
+            <div class="ket-item"><div class="ket-sym"><i>ρ<sub>f</sub</i>></div><div class="ket-desc">Massa jenis fluida (kg/m³)</div></div>
+            <div class="ket-item"><div class="ket-sym"><i>g</i></div><div class="ket-desc">Percepatan gravitasi (m/s²)</div></div>
+          </div>
+        </div>
+
+        <!-- TABEL VISKOSITAS -->
+        <div class="panduan-section" id="sec-tabel">
+          <div class="section-header">
+            <div class="section-num">3</div>
+            <div>
+              <div class="section-title">DATA VISKOSITAS FLUIDA</div>
+              <div class="section-sub">Referensi koefisien viskositas berbagai fluida (suhu 20°C)</div>
+            </div>
+          </div>
+          <div class="content-card">
+            <h3>📊 Tabel Koefisien Viskositas</h3>
+            <table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-top:8px">
+              <thead>
+                <tr style="background:var(--bg-deep)">
+                  <th style="padding:8px;text-align:left;color:var(--aqua);border:1px solid var(--border)">Fluida</th>
+                  <th style="padding:8px;text-align:center;color:var(--aqua);border:1px solid var(--border)">η (Pa·s)</th>
+                  <th style="padding:8px;text-align:center;color:var(--aqua);border:1px solid var(--border)">ρ (kg/m³)</th>
+                  <th style="padding:8px;text-align:center;color:var(--aqua);border:1px solid var(--border)">Kategori</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="border:1px solid rgba(255,255,255,0.05)">
+                  <td style="padding:7px 8px;border:1px solid rgba(255,255,255,0.05);color:#C0D8EE">Air </td>
+                  <td style="padding:7px 8px;text-align:center;border:1px solid rgba(255,255,255,0.05);color:var(--green)">0,001</td>
+                  <td style="padding:7px 8px;text-align:center;border:1px solid rgba(255,255,255,0.05);color:#C0D8EE">998</td>
+                  <td style="padding:7px 8px;text-align:center;border:1px solid rgba(255,255,255,0.05)"><span style="color:var(--green);font-size:10px;background:var(--green-dim);padding:2px 7px;border-radius:10px">Encer</span></td>
+                </tr>
+                <tr>
+                  <td style="padding:7px 8px;border:1px solid rgba(255,255,255,0.05);color:#C0D8EE">Gliserin</td>
+                  <td style="padding:7px 8px;text-align:center;border:1px solid rgba(255,255,255,0.05);color:var(--amber)">1,49</td>
+                  <td style="padding:7px 8px;text-align:center;border:1px solid rgba(255,255,255,0.05);color:#C0D8EE">1261</td>
+                  <td style="padding:7px 8px;text-align:center;border:1px solid rgba(255,255,255,0.05)"><span style="color:var(--amber);font-size:10px;background:var(--amber-dim);padding:2px 7px;border-radius:10px">Kental</span></td>
+                </tr>
+                <tr>
+                  <td style="padding:7px 8px;border:1px solid rgba(255,255,255,0.05);color:#C0D8EE">Oli Mesin (SAE 30)</td>
+                  <td style="padding:7px 8px;text-align:center;border:1px solid rgba(255,255,255,0.05);color:var(--amber)">0,29</td>
+                  <td style="padding:7px 8px;text-align:center;border:1px solid rgba(255,255,255,0.05);color:#C0D8EE">875</td>
+                  <td style="padding:7px 8px;text-align:center;border:1px solid rgba(255,255,255,0.05)"><span style="color:var(--amber);font-size:10px;background:var(--amber-dim);padding:2px 7px;border-radius:10px">Sedang</span></td>
+                </tr>
+                <tr>
+                  <td style="padding:7px 8px;border:1px solid rgba(255,255,255,0.05);color:#C0D8EE">Madu</td>
+                  <td style="padding:7px 8px;text-align:center;border:1px solid rgba(255,255,255,0.05);color:#FF6B6B">10,0</td>
+                  <td style="padding:7px 8px;text-align:center;border:1px solid rgba(255,255,255,0.05);color:#C0D8EE">1400</td>
+                  <td style="padding:7px 8px;text-align:center;border:1px solid rgba(255,255,255,0.05)"><span style="color:#FF6B6B;font-size:10px;background:rgba(255,107,107,0.15);padding:2px 7px;border-radius:10px">Sangat Kental</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PROSEDUR -->
+        <div class="panduan-section" id="sec-prosedur">
+          <div class="section-header">
+            <div class="section-num">4</div>
+            <div>
+              <div class="section-title">PROSEDUR KERJA</div>
+              <div class="section-sub">Langkah-langkah aktivitas simulasi</div>
+            </div>
+          </div>
+          <div class="prosedur-step">
+            <div class="step-num">1</div>
+            <div class="step-text"><strong>Klik tab "Aktivitas Interaktif"</strong> — Pilih jenis fluida yang ingin diselidiki dari panel kiri (Air, Gliserin, Oli, atau Madu)</div>
+          </div>
+          <div class="prosedur-step">
+            <div class="step-num">2</div>
+            <div class="step-text"><strong>Pilih bola</strong> — Tentukan material bola (Besi, Marmer, atau Plastik) yang memiliki massa jenis berbeda</div>
+          </div>
+          <div class="prosedur-step">
+            <div class="step-num">3</div>
+            <div class="step-text"><strong>Atur jari-jari bola</strong> menggunakan slider. Perhatikan bagaimana ukuran bola memengaruhi kecepatan terminal</div>
+          </div>
+          <div class="prosedur-step">
+            <div class="step-num">4</div>
+            <div class="step-text"><strong>Tekan "▶ Mulai"</strong> untuk menjalankan simulasi. Amati pergerakan bola dan diagram gaya yang ditampilkan</div>
+          </div>
+          <div class="prosedur-step">
+            <div class="step-num">5</div>
+            <div class="step-text"><strong>Klik "📋 Catat"</strong> di panel LKPD untuk merekam data percobaan. Lakukan minimal 4 variasi percobaan</div>
+          </div>
+          <div class="prosedur-step">
+            <div class="step-num">6</div>
+            <div class="step-text"><strong>Analisis data</strong> — Bandingkan kecepatan terminal dari berbagai kondisi. Verifikasi dengan rumus v<sub>t</sub> = 2r²Δρg/9η</div>
+          </div>
+          <div class="prosedur-step">
+            <div class="step-num">7</div>
+            <div class="step-text"><strong>Tekan "🔄 Reset"</strong> untuk memulai percobaan baru dengan kondisi berbeda</div>
+          </div>
+        </div>
+
+        <!-- K3 -->
+        <div class="panduan-section" id="sec-k3">
+          <div class="section-header">
+            <div class="section-num">5</div>
+            <div>
+              <div class="section-title">K3 LABORATORIUM</div>
+              <div class="section-sub">Keselamatan dan kesehatan kerja di lab virtual</div>
+            </div>
+          </div>
+          <div class="content-card">
+            <h3>⚠️ Perhatian Umum</h3>
+            <ul>
+              <li>Pahami tujuan percobaan sebelum memulai simulasi</li>
+              <li>Catat setiap data dengan teliti dan sistematis</li>
+              <li>Gunakan satuan SI yang konsisten dalam seluruh perhitungan</li>
+              <li>Diskusikan temuan anomali dengan guru pembimbing</li>
+            </ul>
+          </div>
+          <div class="content-card">
+            <h3>✅ Protokol Pengamatan</h3>
+            <ul>
+              <li>Baca HUD kecepatan saat bola mencapai kecepatan terminal (konstan)</li>
+              <li>Lakukan minimal 3 pengulangan untuk setiap variabel</li>
+              <li>Variasikan satu variabel saja dalam satu seri percobaan</li>
+              <li>Verifikasi hasil simulasi dengan perhitungan teoretis</li>
+            </ul>
+          </div>
+        </div>
+
+      </div><!-- end panduan-main -->
+    </div><!-- end panel-panduan -->
+
+    <!-- ══ TAB 2: AKTIVITAS ══ -->
+    <div class="tab-panel" id="panel-aktivitas">
+      <!-- Controls -->
+      <div class="sim-controls">
+        <div class="ctrl-header">
+          ⚙️ Panel Kontrol
+          <button class="ctrl-collapse-btn" id="ctrl-collapse-btn" onclick="toggleControlPanel()" title="Sembunyikan/Tampilkan panel">◀</button>
+        </div>
+        <div class="ctrl-scroll">
+
+          <div class="ctrl-group">
+            <div class="ctrl-label">🧴 Pilih Fluida</div>
+            <div class="fluid-select-grid">
+              <button class="fluid-btn active" onclick="setFluid('air')" id="fb-air">
+                <span class="fluid-name">💧 Air</span>
+                <span class="fluid-eta">η = 0.001 Pa·s</span>
+              </button>
+              <button class="fluid-btn" onclick="setFluid('gliserin')" id="fb-gliserin">
+                <span class="fluid-name">🟡 Gliserin</span>
+                <span class="fluid-eta">η = 1.49 Pa·s</span>
+              </button>
+              <button class="fluid-btn" onclick="setFluid('oli')" id="fb-oli">
+                <span class="fluid-name">🛢 Oli</span>
+                <span class="fluid-eta">η = 0.29 Pa·s</span>
+              </button>
+              <button class="fluid-btn" onclick="setFluid('madu')" id="fb-madu">
+                <span class="fluid-name">🍯 Madu</span>
+                <span class="fluid-eta">η = 10.0 Pa·s</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-label">⚫ Material Bola</div>
+            <div class="ball-select-grid">
+              <button class="ball-btn active" onclick="setBall('besi')" id="bb-besi">🔩<br>Besi<br><span style="font-size:9px;color:var(--muted)">7874 kg/m³</span></button>
+              <button class="ball-btn" onclick="setBall('marmer')" id="bb-marmer">🪨<br>Marmer<br><span style="font-size:9px;color:var(--muted)">2700 kg/m³</span></button>
+              <button class="ball-btn" onclick="setBall('plastik')" id="bb-plastik">🟠<br>Plastik<br><span style="font-size:9px;color:var(--muted)">1200 kg/m³</span></button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-label">📐 Parameter Bola</div>
+            <div class="param-two-col">
+              <div class="param-col">
+                <div class="param-col-header">
+                  <span class="param-col-label">Jari-jari</span>
+                  <span class="param-col-unit">(mm)</span>
+                  <div class="ctrl-val" id="val-radius">5</div>
+                </div>
+                <input type="range" id="sl-radius" min="2" max="12" value="5" step="0.5" oninput="updateParam('radius',this.value)">
+              </div>
+              <div class="param-col">
+                <div class="param-col-header">
+                  <span class="param-col-label">Suhu fluida</span>
+                  <span class="param-col-unit">(°C)</span>
+                  <div class="ctrl-val" id="val-temp">20</div>
+                </div>
+                <input type="range" id="sl-temp" min="10" max="80" value="20" step="5" oninput="updateParam('temp',this.value)">
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="ctrl-group">
+            <div class="ctrl-label">📊 Data Real-time</div>
+            <div class="data-display">
+              <div class="data-row">
+                <div class="data-key">Koef. Viskositas (η)</div>
+                <div class="data-val" id="dv-eta">0.001 Pa·s</div>
+              </div>
+              <div class="data-row">
+                <div class="data-key">Massa jenis bola (ρ<sub>b</sub>)</div>
+                <div class="data-val" id="dv-rhob">7874 kg/m³</div>
+              </div>
+              <div class="data-row">
+                <div class="data-key">Massa jenis fluida (ρ<sub>f</sub>)</div>
+                <div class="data-val" id="dv-rhof">998 kg/m³</div>
+              </div>
+              <div class="data-row">
+                <div class="data-key">v<sub>t</sub> teoritis</div>
+                <div class="data-val" id="dv-vt">— m/s</div>
+              </div>
+              <div class="data-row">
+                <div class="data-key">v simulasi saat ini</div>
+                <div class="data-val" id="dv-vs">—</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div><!-- end sim-controls -->
+
+      <!-- Canvas + LKPD -->
+      <div class="sim-main">
+        <div class="sim-canvas-wrap">
+          <canvas id="simCanvas"></canvas>
+
+          <!-- HUD -->
+          <div class="sim-hud">
+            <div class="hud-box">
+              <div class="hud-label">Kecepatan</div>
+              <div class="hud-val" id="hud-vel">0.00</div>
+              <div class="hud-unit">m/s</div>
+            </div>
+            <div class="hud-box">
+              <div class="hud-label">Kedalaman</div>
+              <div class="hud-val" id="hud-depth">0.00</div>
+              <div class="hud-unit">m</div>
+            </div>
+            <div class="hud-box">
+              <div class="hud-label">Status</div>
+              <div class="hud-val" id="hud-status" style="font-size:11px;color:var(--muted)">SIAP</div>
+            </div>
+          </div>
+
+          <!-- Force diagram -->
+          <svg id="forceDiagram" viewBox="0 0 140 210" xmlns="http://www.w3.org/2000/svg" style="display:none"></svg>
+
+          <div class="sim-status" id="sim-status">⬆ Pilih fluida dan bola, lalu tekan Mulai</div>
+        </div>
+
+        <!-- Sim Control Bar (bawah tabung, atas LKPD) -->
+        <div class="sim-ctrl-bar">
+          <button class="btn-sim btn-start" onclick="startSim()" id="btn-start">▶ Mulai</button>
+          <button class="btn-sim btn-pause" onclick="pauseSim()" id="btn-pause">⏸ Jeda</button>
+          <button class="btn-sim btn-reset" onclick="resetSim()">🔄 Reset Simulasi</button>
+        </div>
+
+        <!-- LKPD -->
+        <div class="lkpd-strip">
+          <div class="lkpd-header">
+            <div class="lkpd-title">📋 LEMBAR KERJA PESERTA DIDIK (LKPD) — Tabel Pengamatan Viskositas</div>
+            <div class="lkpd-actions">
+              <button class="lkpd-btn lkpd-btn-catat" onclick="catatData()">📋 Catat Data</button>
+              <button class="lkpd-btn lkpd-btn-clear" onclick="clearData()">🗑 Hapus</button>
+            </div>
+          </div>
+          <div class="lkpd-body">
+            <table class="lkpd-table" id="lkpd-table">
+              <thead>
+                <tr>
+                  <th>No.</th>
+                  <th>Fluida</th>
+                  <th>Material Bola</th>
+                  <th>r (mm)</th>
+                  <th>ρ<sub>b</sub> (kg/m³)</th>
+                  <th>ρ<sub>f</sub> (kg/m³)</th>
+                  <th>η (Pa·s)</th>
+                  <th>v<sub>t</sub> teoritis (m/s)</th>
+                  <th>v simulasi (m/s)</th>
+                  <th>Selisih (%)</th>
+                </tr>
+              </thead>
+              <tbody id="lkpd-body">
+                <tr><td colspan="10" class="empty-lkpd">— Belum ada data tercatat. Jalankan simulasi dan klik "Catat Data" —</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div><!-- end sim-main -->
+    </div><!-- end panel-aktivitas -->
+
+    <!-- ══ TAB 3: REFLEKSI ══ -->
+    <div class="tab-panel" id="panel-refleksi">
+
+      <!-- Header -->
+      <div class="ref-header">
+        <div class="ref-header-icon">✍️</div>
+        <div class="ref-header-text">
+          <div class="ref-header-title">Lembar Refleksi Ilmiah</div>
+          <div class="ref-header-sub">Analisis mendalam berdasarkan hasil eksperimen simulasi yang telah kamu lakukan</div>
+        </div>
+        <div class="ref-header-badge">4 PERTANYAAN ANALISIS</div>
+      </div>
+
+      <!-- Questions -->
+      <div class="refleksi-wrap">
+
+        <!-- Q1 -->
+        <div class="ref-card">
+          <div class="ref-q-num">✦ Pertanyaan 01 <span class="ref-q-badge">Analisis Gaya</span></div>
+          <p class="ref-q-text">
+            Saat bola besi baru dijatuhkan ke dalam fluida, ia bergerak dipercepat. Namun, setelah beberapa saat, kecepatannya menjadi konstan (<em>Kecepatan Terminal</em>).
+            Analisis perubahan yang terjadi pada Diagram Gaya (<em>W, F<sub>A</sub>, dan F<sub>s</sub></em>) dari awal bola dijatuhkan hingga mencapai kecepatan konstan tersebut!
+          </p>
+          <div class="ref-answer-label">✏ Jawaban Kamu</div>
+          <textarea class="ref-textarea" id="ref-ans-1" placeholder="Tuliskan analisismu di sini… (contoh: Saat awal, Fs = 0 karena v = 0, sehingga Fnet = W − FA > 0 dan bola berakselerasi. Seiring waktu…)"></textarea>
+        </div>
+
+        <!-- Q2 -->
+        <div class="ref-card">
+          <div class="ref-q-num">✦ Pertanyaan 02 <span class="ref-q-badge">Pengaruh Suhu</span></div>
+          <p class="ref-q-text">
+            Berdasarkan eksperimen yang kamu lakukan, bagaimana pengaruh <em>Suhu Fluida</em> terhadap nilai <em>Koefisien Viskositas (η)</em> dan <em>Kecepatan Terminal (v<sub>t</sub>)</em> bola?
+            Jelaskan hubungan logis di antara ketiganya!
+          </p>
+          <div class="ref-answer-label">✏ Jawaban Kamu</div>
+          <textarea class="ref-textarea" id="ref-ans-2" placeholder="Tuliskan penjelasanmu di sini… (contoh: Ketika suhu naik, ikatan antarmolekul fluida melemah sehingga η menurun. Akibatnya…)"></textarea>
+        </div>
+
+        <!-- Q3 -->
+        <div class="ref-card">
+          <div class="ref-q-num">✦ Pertanyaan 03 <span class="ref-q-badge">Faktor Ideal vs Nyata</span></div>
+          <p class="ref-q-text">
+            Jika kamu menemukan nilai <em>Selisih (%)</em> antara Kecepatan Simulasi dan Perhitungan Teoritis tidak bernilai 0%, menurut analisis ilmiahmu, faktor-faktor ideal apa saja di dunia nyata yang diabaikan oleh rumus Hukum Stokes?
+          </p>
+          <div class="ref-q-hint">Hubungkan dengan ukuran wadah/tabung dan asumsi fluida tak terbatas dalam rumus Stokes.</div>
+          <div class="ref-answer-label">✏ Jawaban Kamu</div>
+          <textarea class="ref-textarea" id="ref-ans-3" placeholder="Tuliskan analisismu di sini… (contoh: Hukum Stokes mengasumsikan fluida tak terbatas, padahal dinding tabung menciptakan efek…)"></textarea>
+        </div>
+
+        <!-- Q4 -->
+        <div class="ref-card">
+          <div class="ref-q-num">✦ Pertanyaan 04 <span class="ref-q-badge">Aplikasi Nyata</span></div>
+          <p class="ref-q-text">
+            Produsen oli kendaraan membuat tingkat kekentalan yang berbeda (contoh: <em>SAE 10W-30</em> dan <em>SAE 20W-50</em>). Mengapa kendaraan yang beroperasi di daerah bersuhu ekstrem dingin atau sangat panas membutuhkan spesifikasi viskositas oli yang berbeda?
+            Hubungkan dengan hasil eksperimenmu!
+          </p>
+          <div class="ref-answer-label">✏ Jawaban Kamu</div>
+          <textarea class="ref-textarea" id="ref-ans-4" placeholder="Tuliskan penjelasanmu di sini… (contoh: Pada suhu dingin, oli SAE 10W-30 tetap encer karena…)"></textarea>
+        </div>
+
+      </div><!-- end refleksi-wrap -->
+
+      <!-- Footer -->
+      <div class="ref-footer">
+        <div class="ref-footer-note">
+          <strong>Pastikan semua pertanyaan sudah dijawab</strong> sebelum mencetak. Laporan akan memuat data LKPD simulasi beserta seluruh jawaban refleksimu.
+        </div>
+        <button class="ref-print-btn" onclick="cetakLaporanRefleksi()">
+          📥 Cetak Laporan LKPD &amp; Refleksi (PDF)
+        </button>
+      </div>
+    </div><!-- end panel-refleksi -->
+
+    <!-- ══ TAB 4: PENGEMBANG ══ -->
+    <div class="tab-panel" id="panel-pengembang" style="align-items:center;justify-content:center;overflow:hidden">
+      <style>
+        #panel-pengembang {
+          background:
+            radial-gradient(ellipse at 20% 50%, rgba(0,212,255,0.07) 0%, transparent 55%),
+            radial-gradient(ellipse at 80% 30%, rgba(255,179,71,0.06) 0%, transparent 50%);
+        }
+        .dev-layout {
+          display: grid;
+          grid-template-columns: 300px 1fr;
+          gap: 20px;
+          max-width: 960px;
+          width: 94%;
+          max-height: 90vh;
+          align-items: start;
+        }
+        /* ── Profile card ── */
+        .dev-profile-card {
+          background: linear-gradient(160deg, #0D1E35 0%, #112540 100%);
+          border: 1px solid rgba(0,212,255,0.25);
+          border-radius: 18px;
+          overflow: hidden;
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+        }
+        .dev-profile-banner {
+          width: 100%; height: 80px;
+          background: linear-gradient(135deg, #0A3060 0%, #1A6090 50%, #00A0C0 100%);
+          position: relative;
+          flex-shrink: 0;
+        }
+        .dev-profile-banner::after {
+          content: '';
+          position: absolute; inset: 0;
+          background: url("./Aset/img/bg-visco");
+        }
+        .dev-photo-wrap {
+          margin-top: -52px;
+          position: relative;
+          z-index: 2;
+          flex-shrink: 0;
+        }
+        .dev-photo-ring {
+          width: 110px; height: 110px;
+          border-radius: 50%;
+          padding: 3px;
+          background: linear-gradient(135deg, var(--aqua), #FF8C00, var(--aqua));
+          background-size: 200% 200%;
+          animation: ringGlow 3s ease infinite;
+          box-shadow: 0 0 24px rgba(0,212,255,0.4), 0 8px 24px rgba(0,0,0,0.5);
+        }
+        @keyframes ringGlow {
+          0%,100% { background-position: 0% 50%; box-shadow: 0 0 24px rgba(0,212,255,0.4), 0 8px 24px rgba(0,0,0,0.5); }
+          50% { background-position: 100% 50%; box-shadow: 0 0 32px rgba(255,179,71,0.5), 0 8px 24px rgba(0,0,0,0.5); }
+        }
+        .dev-photo-inner {
+          width: 100%; height: 100%;
+          border-radius: 50%;
+          background: var(--bg-card);
+          overflow: hidden;
+          display: flex; align-items: flex-end; justify-content: center;
+        }
+        .dev-photo-inner img {
+          width: 96%; height: 96%;
+          object-fit: cover;
+          object-position: top center;
+          border-radius: 50%;
+        }
+        .dev-profile-body {
+          padding: 12px 20px 20px;
+          text-align: center;
+          width: 100%;
+        }
+        .dev-fullname {
+          font-family: var(--font-display);
+          font-size: 13px; font-weight: 700;
+          color: var(--white); line-height: 1.4;
+          margin-bottom: 5px;
+          letter-spacing: 0.3px;
+        }
+        .dev-degree {
+          font-size: 11px; color: var(--aqua);
+          letter-spacing: 0.5px; margin-bottom: 12px;
+        }
+        .dev-divider {
+          height: 1px;
+          background: linear-gradient(90deg, transparent, var(--border), transparent);
+          margin-bottom: 12px;
+        }
+        .dev-info-row {
+          display: flex; align-items: flex-start; gap: 8px;
+          margin-bottom: 8px; text-align: left;
+        }
+        .dev-info-icon { font-size: 13px; flex-shrink:0; margin-top:1px; }
+        .dev-info-text { font-size: 11px; color: #A0BED4; line-height: 1.5; }
+        .dev-info-text strong { color: var(--white); font-size: 10.5px; display: block; }
+        .dev-skill-chips {
+          display: flex; flex-wrap: wrap; gap: 5px; margin-top: 14px;
+          justify-content: center;
+        }
+        .dev-skill-chip {
+          font-size: 9.5px; padding: 3px 9px; border-radius: 20px;
+          border: 1px solid rgba(0,212,255,0.3);
+          background: rgba(0,212,255,0.08);
+          color: rgba(0,212,255,0.85);
+          letter-spacing: 0.2px;
+        }
+        /* ── Right column ── */
+        .dev-right {
+          display: flex; flex-direction: column; gap: 14px;
+          overflow-y: auto; max-height: 86vh;
+          scrollbar-width: thin; scrollbar-color: var(--blue) transparent;
+          padding-right: 4px;
+        }
+        .dev-right::-webkit-scrollbar { width: 3px; }
+        .dev-right::-webkit-scrollbar-thumb { background: var(--blue); }
+        .dev-about-card {
+          background: var(--bg-card); border: 1px solid var(--border);
+          border-radius: 14px; padding: 18px 20px;
+        }
+        .dev-about-title {
+          font-family: var(--font-display); font-size: 10px;
+          color: var(--amber); letter-spacing: 1.5px;
+          text-transform: uppercase; margin-bottom: 10px;
+          display: flex; align-items: center; gap: 7px;
+        }
+        .dev-about-text {
+          font-size: 12px; color: #A0BED4; line-height: 1.8;
+        }
+        .dev-stat-row {
+          display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 14px;
+        }
+        .dev-stat {
+          background: rgba(0,212,255,0.06); border: 1px solid rgba(0,212,255,0.15);
+          border-radius: 10px; padding: 10px 8px; text-align: center;
+        }
+        .dev-stat-val {
+          font-family: var(--font-display); font-size: 18px;
+          color: var(--aqua); font-weight: 900; line-height: 1;
+        }
+        .dev-stat-lbl { font-size: 9.5px; color: var(--muted); margin-top: 4px; letter-spacing: 0.3px; }
+        .ref-card {
+          background: var(--bg-card); border: 1px solid var(--border);
+          border-radius: 14px; padding: 18px 20px;
+        }
+      </style>
+
+      <div class="dev-layout">
+        <!-- Left: Profile -->
+        <div class="dev-profile-card">
+          <div class="dev-profile-banner"></div>
+          <div class="dev-photo-wrap">
+            <div class="dev-photo-ring">
+              <div class="dev-photo-inner">
+                <img src="./Aset/img/profil-pengembang.jpg" alt="Desi Susanti">
+              </div>
+            </div>
+          </div>
+          <div class="dev-profile-body">
+            <div class="dev-fullname">Desi Susanti, S.Pd., M.Pd.</div>
+            <div class="dev-degree">Guru Fisika • Pengembang Media Pembelajaran</div>
+            <div class="dev-divider"></div>
+            <div class="dev-info-row">
+              <div class="dev-info-icon">🏫</div>
+              <div class="dev-info-text">
+                <strong>Instansi</strong>
+                SMA Negeri 1 Sendawar
+              </div>
+            </div>
+            <div class="dev-info-row">
+              <div class="dev-info-icon">🎓</div>
+              <div class="dev-info-text">
+                <strong>Keahlian</strong>
+                Pendidikan Fisika &amp; Pengembangan Media Interaktif
+              </div>
+            </div>
+            <div class="dev-info-row">
+              <div class="dev-info-icon">📍</div>
+              <div class="dev-info-text">
+                <strong>Lokasi</strong>
+                Kalimantan Timur, Indonesia
+              </div>
+            </div>
+            <div class="dev-skill-chips">
+              <span class="dev-skill-chip">Fisika SMA</span>
+              <span class="dev-skill-chip">Kurikulum Merdeka</span>
+              <span class="dev-skill-chip">Media Digital</span>
+              <span class="dev-skill-chip">Viskositas</span>
+              <span class="dev-skill-chip">Hukum Stokes</span>
+              <span class="dev-skill-chip">Lab Virtual</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: About + Refs -->
+        <div class="dev-right">
+          <div class="dev-about-card">
+            <div class="dev-about-title">✦ Tentang Pengembang</div>
+            <div class="dev-about-text">
+              Desi Susanti, S.Pd., M.Pd. adalah pendidik Fisika yang berdedikasi dalam mengembangkan media pembelajaran inovatif berbasis teknologi digital. Lab Maya Viskositas ini dirancang untuk membantu murid memahami konsep viskositas fluida statis secara visual, interaktif, dan menyenangkan untuk mendukung implementasi Kurikulum Merdeka Fase F.
+            </div>
+            <div class="dev-stat-row">
+              <div class="dev-stat">
+                <div class="dev-stat-val">4</div>
+                <div class="dev-stat-lbl">Fluida Simulasi</div>
+              </div>
+              <div class="dev-stat">
+                <div class="dev-stat-val">3</div>
+                <div class="dev-stat-lbl">Material Bola</div>
+              </div>
+              <div class="dev-stat">
+                <div class="dev-stat-val">6</div>
+                <div class="dev-stat-lbl">Referensi Ilmiah</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ref-card">
+            <div class="dev-about-title">📚 Referensi &amp; Sumber</div>
+            <div class="ref-item">
+              <strong><span class="ref-num">[1]</span> Serway, R.A. &amp; Jewett, J.W. (2018).</strong><i>Physics for Scientists and Engineers (10th ed.,Chapter 14). </i>Cengage Learning.
+              
+            </div>
+            <div class="ref-item">
+              <strong><span class="ref-num">[2]</span> Tipler, P.A. &amp; Mosca, G. (2008).</strong> <i>Physics for Scientists and Engineers (6th Ed.,)</i>
+               W.H. Freeman. 
+            </div>
+            <div class="ref-item">
+              <strong><span class="ref-num">[3]</span> Kemendikbud RI. (2022).</strong> <i>Buku Teks Fisika SMA Fase F Kurikulum Merdeka.</i>
+               Pusat Perbukuan Kemdikbud.
+            </div>
+            <div class="ref-item">
+              <strong><span class="ref-num">[4]</span> Halliday, D., Resnick, R. &amp; Walker, J. (2014).</strong> <i>Fundamentals of Physics (10th Ed.,Fluid Mechanics & Stokes' Law).</i>
+               Wiley.  
+            </div>
+            <div class="ref-item">
+              <strong><span class="ref-num">[5]</span> Engineering Toolbox. (2023).</strong> <i>Viscosity of common liquids and gases.</i>
+               www.engineeringtoolbox.com
+            </div>
+            <div class="ref-item">
+              <strong><span class="ref-num">[6]</span> Casson, N. (1959).</strong><i>A flow equation for pigment-oil suspensions of the printing ink type. </i>
+              Rheology of Disperse Systems.
+            </div>
+            <div class="copy-notice" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:10px">
+              <span>Lab Maya Viskositas</span> • Desi Susanti, S.Pd., M.Pd. • Fisika SMA Fase F A<br>
+              Dikembangkan dengan <span>Claude AI</span> • Anthropic 2025 • Bebas digunakan untuk pendidikan
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+</div><!-- end app -->
+
+<script>
+// ═══════════════════════════════════════════════
+//  AUDIO ENGINE
+// ═══════════════════════════════════════════════
+const AC = new (window.AudioContext || window.webkitAudioContext)();
+
+function playBeep(freq=440, dur=0.1, vol=0.3, type='sine') {
+  try {
+    const o = AC.createOscillator();
+    const g = AC.createGain();
+    o.connect(g); g.connect(AC.destination);
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime+dur);
+    o.start(); o.stop(AC.currentTime+dur);
+  } catch(e){}
+}
+
+function playClick() { playBeep(600, 0.05, 0.2, 'square'); }
+function playSplash() {
+  try {
+    const buf = AC.createBuffer(1, AC.sampleRate*0.3, AC.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i=0;i<d.length;i++) d[i] = (Math.random()*2-1)*Math.exp(-i/(AC.sampleRate*0.08));
+    const src = AC.createBufferSource();
+    const g = AC.createGain();
+    src.buffer = buf; src.connect(g); g.connect(AC.destination);
+    g.gain.value = 0.4; src.start();
+  } catch(e){}
+}
+function playTerminal() { playBeep(880,0.05,0.3); setTimeout(()=>playBeep(1100,0.1,0.3),80); }
+function playReset() { playBeep(300,0.15,0.25,'sawtooth'); }
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+const FLUIDS = {
+  air:     {name:'Air',     eta:0.001, rho:998,  color:'rgba(30,100,200,0.55)', ripple:'#64B5FF'},
+  gliserin:{name:'Gliserin',eta:1.49,  rho:1261, color:'rgba(200,180,50,0.6)', ripple:'#FFE08A'},
+  oli:     {name:'Oli',     eta:0.29,  rho:875,  color:'rgba(60,40,10,0.65)',  ripple:'#A0845A'},
+  madu:    {name:'Madu',    eta:10.0,  rho:1400, color:'rgba(200,120,0,0.65)', ripple:'#FFCC55'},
+};
+const BALLS = {
+  besi:   {name:'Besi',   rho:7874, color:'#9BAAB5', shine:'#DDE8EE'},
+  marmer: {name:'Marmer', rho:2700, color:'#C8C0B8', shine:'#F0EDE8'},
+  plastik:{name:'Plastik',rho:1200, color:'#E87040', shine:'#FFB88A'},
+};
+
+let state = {
+  fluid: 'air', ball: 'besi',
+  radius: 5, temp: 20,
+  running: false, paused: false,
+  y: 0, vy: 0, t: 0,
+  terminal: false,
+  vSimulated: 0,
+  bubbles: [], ripples: [],
+  trail: [],
+};
+let lkpdData = [];
+let lkpdCount = 0;
+let animId = null;
+let lastTime = null;
+
+// Canvas
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  const wrap = canvas.parentElement;
+  canvas.width = wrap.clientWidth;
+  canvas.height = wrap.clientHeight;
+}
+window.addEventListener('resize', ()=>{ resizeCanvas(); drawIdle(); });
+
+// ═══════════════════════════════════════════════
+//  PHYSICS
+// ═══════════════════════════════════════════════
+function getEtaWithTemp(baseEta, temp) {
+  // Simplified: for liquids, eta decreases with temp (~2% per °C above 20)
+  const factor = Math.exp(-0.02*(temp-20));
+  return Math.max(baseEta * factor, baseEta * 0.1);
+}
+
+function calcVtTheoretical() {
+  const f = FLUIDS[state.fluid];
+  const b = BALLS[state.ball];
+  const r = state.radius/1000;
+  const eta = getEtaWithTemp(f.eta, state.temp);
+  const g = 9.8;
+  const vt = (2 * r*r * (b.rho - f.rho) * g) / (9 * eta);
+  return vt;
+}
+
+function updateDataPanel() {
+  const f = FLUIDS[state.fluid];
+  const b = BALLS[state.ball];
+  const eta = getEtaWithTemp(f.eta, state.temp);
+  const vt = calcVtTheoretical();
+
+  document.getElementById('dv-eta').textContent = eta.toFixed(2)+' Pa·s';
+  document.getElementById('dv-rhob').textContent = b.rho+' kg/m³';
+  document.getElementById('dv-rhof').textContent = f.rho+' kg/m³';
+  document.getElementById('dv-vt').textContent = vt > 0 ? vt.toFixed(2)+' m/s' : '— (mengapung)';
+}
+
+// ═══════════════════════════════════════════════
+//  SIMULATION LOOP
+// ═══════════════════════════════════════════════
+const TUBE_HEIGHT_M = 0.5; // 50 cm tube in meters
+
+function startSim() {
+  if(AC.state === 'suspended') AC.resume();
+  if(state.running && !state.paused) return;
+  if(state.paused) { state.paused = false; document.getElementById('btn-start').textContent='▶ Mulai'; loop(performance.now()); return; }
+
+  state.running = true; state.paused = false;
+  state.y = 0; state.vy = 0; state.t = 0;
+  state.terminal = false; state.vSimulated = 0;
+  state.bubbles = []; state.trail = []; state.ripples = [];
+
+  playSplash();
+  document.getElementById('hud-status').textContent = 'BERJALAN';
+  document.getElementById('hud-status').style.color = '#00FF88';
+  document.getElementById('sim-status').textContent = '🔵 Bola sedang bergerak melalui fluida...';
+
+  updateDataPanel();
+  lastTime = null;
+  if(animId) cancelAnimationFrame(animId);
+  animId = requestAnimationFrame(loop);
+}
+
+function pauseSim() {
+  if(!state.running) return;
+  state.paused = !state.paused;
+  if(state.paused) {
+    cancelAnimationFrame(animId);
+    document.getElementById('hud-status').textContent = 'JEDA';
+    document.getElementById('hud-status').style.color = 'var(--amber)';
+    document.getElementById('btn-start').textContent='▶ Lanjut';
+  } else {
+    document.getElementById('btn-start').textContent='▶ Mulai';
+    lastTime = null;
+    animId = requestAnimationFrame(loop);
+  }
+  playClick();
+}
+
+function resetSim() {
+  cancelAnimationFrame(animId);
+  state.running = false; state.paused = false;
+  state.y = 0; state.vy = 0;
+  state.terminal = false; state.vSimulated = 0;
+  state.Fg = 0; state.Fa = 0; state.Fs = 0;
+  state.bubbles = []; state.trail = []; state.ripples = [];
+  document.getElementById('hud-vel').textContent = '0.00';
+  document.getElementById('hud-depth').textContent = '0.00';
+  document.getElementById('hud-status').textContent = 'SIAP';
+  document.getElementById('hud-status').style.color = 'var(--muted)';
+  document.getElementById('dv-vs').textContent = '—';
+  document.getElementById('sim-status').textContent = '⬆ Pilih fluida dan bola, lalu tekan Mulai';
+  document.getElementById('btn-start').textContent = '▶ Mulai';
+  showForceDiagram(0,0,0);
+  document.getElementById('forceDiagram').style.display = 'none';
+  playReset();
+  drawIdle();
+}
+
+function loop(ts) {
+  if(!state.running || state.paused) return;
+  if(!lastTime) lastTime = ts;
+  let dt = Math.min((ts - lastTime)/1000, 0.033);
+  lastTime = ts;
+
+  const f = FLUIDS[state.fluid];
+  const b = BALLS[state.ball];
+  const r = state.radius/1000;
+  const eta = getEtaWithTemp(f.eta, state.temp);
+  const g = 9.8;
+  const volume = (4/3)*Math.PI*r*r*r;
+  const mass = b.rho * volume;
+
+  // Forces
+  const Fg = mass * g;                              // gravity
+  const Fa = f.rho * volume * g;                   // buoyancy
+  const Fs = 6 * Math.PI * eta * r * state.vy;     // Stokes drag
+  const Fnet = Fg - Fa - Fs;
+
+  // Store for diagram rendering
+  state.Fg = Fg; state.Fa = Fa; state.Fs = Fs;
+
+  const vt = calcVtTheoretical();
+  const isSinking = vt > 0;
+
+  const acc = Fnet / mass;
+  state.vy += acc * dt;
+  // Clamp to terminal velocity (Stokes law valid only at low Reynolds number)
+  if(isSinking) state.vy = Math.min(state.vy, vt);
+  else if(!isSinking && state.vy < 0) state.vy = Math.max(state.vy, vt);
+
+  state.y  += state.vy * dt;
+  state.t  += dt;
+
+  if(isSinking && Math.abs(state.vy - vt) / vt < 0.02 && !state.terminal) {
+    state.terminal = true;
+    playTerminal();
+    document.getElementById('hud-status').textContent = 'TERMINAL';
+    document.getElementById('hud-status').style.color = 'var(--amber)';
+  }
+
+  state.vSimulated = state.vy;
+  document.getElementById('hud-vel').textContent = Math.abs(state.vy).toFixed(2);
+  document.getElementById('hud-depth').textContent = Math.abs(state.y).toFixed(2);
+  document.getElementById('dv-vs').textContent = Math.abs(state.vy).toFixed(2)+' m/s';
+
+  // Bubble generation
+  if(Math.random()<0.15) {
+    const cW = canvas.width;
+    const tubeL = cW*0.2, tubeR = cW*0.8;
+    const bX = cW*0.5 + (Math.random()-0.5)*30;
+    const bY = yToCanvas(state.y) + (Math.random()-0.5)*40;
+    state.bubbles.push({x:bX, y:bY, r:Math.random()*3+1, vy:-20-Math.random()*15, life:1});
+  }
+  state.bubbles = state.bubbles.filter(bb=>bb.life>0);
+  state.bubbles.forEach(bb=>{ bb.y+=bb.vy*dt; bb.life-=dt*0.8; });
+
+  // Trail
+  state.trail.push({y: yToCanvas(state.y), t: state.t});
+  if(state.trail.length>40) state.trail.shift();
+
+  // Check bottom
+  if(state.y >= TUBE_HEIGHT_M || (!isSinking && state.vy < 0.001)) {
+    state.running = false;
+    document.getElementById('hud-status').textContent = state.terminal ? 'TERMINAL ✓' : 'SELESAI';
+    document.getElementById('sim-status').textContent = '✅ Simulasi selesai. Klik "Catat Data" untuk menyimpan.';
+    drawFrame();
+    return;
+  }
+
+  drawFrame();
+  animId = requestAnimationFrame(loop);
+}
+
+// ═══════════════════════════════════════════════
+//  CANVAS DRAW
+// ═══════════════════════════════════════════════
+function yToCanvas(yM) {
+  const cH = canvas.height;
+  const topY = cH * 0.06;
+  const botY = cH * 0.94;
+  return topY + (yM / TUBE_HEIGHT_M) * (botY - topY);
+}
+
+function drawIdle() {
+  resizeCanvas();
+  const cW = canvas.width, cH = canvas.height;
+  ctx.clearRect(0,0,cW,cH);
+  drawFluidTube(cW, cH);
+  drawBallAt(cW/2, yToCanvas(0), true);
+  drawForceDiagramSVG(0,0,0,false);
+}
+
+function drawFrame() {
+  const cW = canvas.width, cH = canvas.height;
+  ctx.clearRect(0,0,cW,cH);
+  drawFluidTube(cW, cH);
+  drawTrail(cW, cH);
+  drawBubbles();
+  drawBallAt(cW/2, yToCanvas(state.y), false);
+  drawForceDiagramSVG(state.Fg || 0, state.Fa || 0, state.Fs || 0, true);
+}
+
+function drawFluidTube(cW, cH) {
+  const f = FLUIDS[state.fluid];
+  const tubeL = cW*0.28, tubeR = cW*0.72;
+  const topY = cH*0.04, botY = cH*0.96;
+  const tw = tubeR - tubeL;
+
+  // Background tube glow
+  const grd = ctx.createLinearGradient(tubeL,0,tubeR,0);
+  grd.addColorStop(0,'rgba(0,212,255,0.03)');
+  grd.addColorStop(0.5,'rgba(0,212,255,0.01)');
+  grd.addColorStop(1,'rgba(0,212,255,0.03)');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, cW, cH);
+
+  // Fluid fill
+  ctx.fillStyle = f.color;
+  ctx.fillRect(tubeL+4, topY+4, tw-8, botY-topY-8);
+
+  // Fluid shimmer lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+  ctx.lineWidth = 1;
+  for(let i=0;i<8;i++){
+    const ly = topY + (i+1)*((botY-topY)/9);
+    ctx.beginPath(); ctx.moveTo(tubeL+8,ly); ctx.lineTo(tubeR-8,ly); ctx.stroke();
+  }
+
+  // Tube walls
+  const wallGrd = ctx.createLinearGradient(tubeL,0,tubeL+8,0);
+  wallGrd.addColorStop(0,'rgba(0,212,255,0.4)');
+  wallGrd.addColorStop(1,'rgba(0,212,255,0.1)');
+  ctx.fillStyle = wallGrd;
+  ctx.fillRect(tubeL, topY, 6, botY-topY);
+
+  const wallGrd2 = ctx.createLinearGradient(tubeR-8,0,tubeR,0);
+  wallGrd2.addColorStop(0,'rgba(0,212,255,0.1)');
+  wallGrd2.addColorStop(1,'rgba(0,212,255,0.4)');
+  ctx.fillStyle = wallGrd2;
+  ctx.fillRect(tubeR-6, topY, 6, botY-topY);
+
+  // Tube border
+  ctx.strokeStyle = 'rgba(0,212,255,0.5)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(tubeL, topY, tw, botY-topY);
+
+  // Measurement ruler
+  ctx.fillStyle = 'rgba(0,212,255,0.6)';
+  ctx.font = '10px Inter';
+  ctx.textAlign = 'right';
+  for(let i=0;i<=5;i++){
+    const my = topY + i*((botY-topY)/5);
+    ctx.fillRect(tubeL-12, my-0.5, 10, 1);
+    ctx.fillText((i*10)+' cm', tubeL-16, my+4);
+  }
+
+  // Fluid label
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.font = 'bold 12px Inter';
+  ctx.textAlign = 'center';
+  ctx.fillText(f.name, cW/2, botY-12);
+}
+
+function drawTrail(cW, cH) {
+  if(state.trail.length < 2) return;
+  ctx.strokeStyle = 'rgba(0,212,255,0.25)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([2,4]);
+  ctx.beginPath();
+  for(let i=0;i<state.trail.length;i++){
+    if(i===0) ctx.moveTo(cW/2, state.trail[i].y);
+    else ctx.lineTo(cW/2, state.trail[i].y);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function drawBubbles() {
+  state.bubbles.forEach(bb=>{
+    ctx.beginPath();
+    ctx.arc(bb.x, bb.y, bb.r, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(200,240,255,${bb.life*0.4})`;
+    ctx.fill();
+    ctx.strokeStyle = `rgba(200,240,255,${bb.life*0.7})`;
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+  });
+}
+
+function drawBallAt(cx, cy, idle) {
+  const b = BALLS[state.ball];
+  const pxR = Math.max(8, state.radius * 3.5);
+
+  // Shadow
+  const sg = ctx.createRadialGradient(cx, cy+pxR*0.3, 0, cx, cy+pxR*0.3, pxR*1.2);
+  sg.addColorStop(0, 'rgba(0,0,0,0.4)');
+  sg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = sg;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy+pxR*0.2, pxR*0.9, pxR*0.35, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // Ball body
+  const bg = ctx.createRadialGradient(cx-pxR*0.3, cy-pxR*0.3, 0, cx, cy, pxR);
+  bg.addColorStop(0, b.shine);
+  bg.addColorStop(0.4, b.color);
+  bg.addColorStop(1, shadeColor(b.color, -40));
+  ctx.fillStyle = bg;
+  ctx.beginPath();
+  ctx.arc(cx, cy, pxR, 0, Math.PI*2);
+  ctx.fill();
+
+  // Shine
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.beginPath();
+  ctx.ellipse(cx-pxR*0.3, cy-pxR*0.3, pxR*0.25, pxR*0.18, -0.5, 0, Math.PI*2);
+  ctx.fill();
+
+  if(state.terminal && !idle){
+    // Terminal ring
+    ctx.strokeStyle = 'rgba(255,200,0,0.8)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4,4]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, pxR+5, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+function shadeColor(c,amt) {
+  // simple shade
+  return c.replace(/(\d+)/g, (m,n)=>Math.max(0,Math.min(255,+n+amt)));
+}
+
+// ═══════════════════════════════════════════════
+//  FORCE DIAGRAM SVG
+// ═══════════════════════════════════════════════
+function showForceDiagram(Fg, Fa, Fs) {
+  drawForceDiagramSVG(Fg, Fa, Fs, state.running);
+}
+
+function drawForceDiagramSVG(Fg, Fa, Fs, show) {
+  const svg = document.getElementById('forceDiagram');
+  if(!show){ svg.style.display='none'; return; }
+  svg.style.display='block';
+  const maxF = Math.max(Fg, Fa, Fs, 0.001);
+  const scale = 50 / maxF;
+  const clamp = v => Math.min(v*scale, 55);
+  const Wlen = clamp(Fg);
+  const Alen = clamp(Fa);
+  const Slen = clamp(Fs);
+
+  // Format: use 4 decimal places for small values, 2 for large
+  const fmt = v => v < 0.001 ? v.toExponential(2) : v < 10 ? v.toFixed(4) : v.toFixed(2);
+  const sumUp = Fa + Fs;
+  const balanced = Math.abs(sumUp - Fg) / Math.max(Fg, 0.0001) < 0.02;
+
+  svg.innerHTML = `
+    <rect x="0" y="0" width="140" height="210" rx="8"
+      fill="rgba(6,13,26,0.88)" stroke="rgba(0,212,255,0.25)" stroke-width="1"/>
+    <text x="70" y="14" text-anchor="middle" fill="#6B8FAD" font-size="9" font-family="Inter" letter-spacing="0.5">DIAGRAM GAYA</text>
+    <!-- Ball -->
+    <circle cx="70" cy="100" r="14" fill="#9BAAB5"/>
+    <!-- Fg down -->
+    <line x1="70" y1="114" x2="70" y2="${114+Wlen}" stroke="#FF6060" stroke-width="2"/>
+    <polygon points="70,${114+Wlen+6} 65,${114+Wlen} 75,${114+Wlen}" fill="#FF6060"/>
+    <text x="78" y="${114+Wlen/2+4}" fill="#FF6060" font-size="9" font-family="Inter">W</text>
+    <!-- Fa up -->
+    <line x1="70" y1="86" x2="70" y2="${86-Alen}" stroke="#00D4FF" stroke-width="2"/>
+    <polygon points="70,${86-Alen-6} 65,${86-Alen} 75,${86-Alen}" fill="#00D4FF"/>
+    <text x="78" y="${86-Alen/2+4}" fill="#00D4FF" font-size="9" font-family="Inter">FA</text>
+    <!-- Fs up -->
+    <line x1="56" y1="86" x2="56" y2="${86-Slen}" stroke="#00FF88" stroke-width="2"/>
+    <polygon points="56,${86-Slen-6} 51,${86-Slen} 61,${86-Slen}" fill="#00FF88"/>
+    <text x="36" y="${86-Slen/2+4}" fill="#00FF88" font-size="9" font-family="Inter">Fs</text>
+    <!-- Divider -->
+    <line x1="8" y1="162" x2="132" y2="162" stroke="rgba(0,212,255,0.15)" stroke-width="1"/>
+    <!-- Legend values -->
+    <text x="8" y="174" fill="#FF6060" font-size="8" font-family="Inter">W  = ${fmt(Fg)} N</text>
+    <text x="8" y="185" fill="#00D4FF" font-size="8" font-family="Inter">FA = ${fmt(Fa)} N</text>
+    <text x="8" y="196" fill="#00FF88" font-size="8" font-family="Inter">Fs = ${fmt(Fs)} N</text>
+    <!-- ΣF indicator -->
+    <text x="8" y="208" fill="${balanced ? '#FFB347' : '#6B8FAD'}" font-size="7.5" font-family="Inter">
+      ${balanced ? '⚖ ΣF ≈ 0 (Terminal)' : 'ΣF = ' + fmt(Math.abs(Fg - sumUp)) + ' N'}
+    </text>
+  `;
+}
+
+function toggleControlPanel() {
+  const panel = document.querySelector('.sim-controls');
+  const btn = document.getElementById('ctrl-collapse-btn');
+  const collapsed = panel.classList.toggle('collapsed');
+  btn.textContent = collapsed ? '▶' : '◀';
+  btn.title = collapsed ? 'Tampilkan panel kontrol' : 'Sembunyikan panel kontrol';
+  setTimeout(() => { resizeCanvas(); if(!state.running) drawIdle(); }, 320);
+}
+
+// ═══════════════════════════════════════════════
+//  CONTROLS
+// ═══════════════════════════════════════════════
+function setFluid(key) {
+  playClick();
+  state.fluid = key;
+  document.querySelectorAll('.fluid-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('fb-'+key).classList.add('active');
+  updateDataPanel();
+  if(!state.running) drawIdle();
+}
+
+function setBall(key) {
+  playClick();
+  state.ball = key;
+  document.querySelectorAll('.ball-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('bb-'+key).classList.add('active');
+  updateDataPanel();
+  if(!state.running) drawIdle();
+}
+
+function updateParam(param, val) {
+  state[param] = parseFloat(val);
+  document.getElementById('val-'+param).textContent = val;
+  updateDataPanel();
+  if(!state.running) drawIdle();
+}
+
+// ═══════════════════════════════════════════════
+//  LKPD
+// ═══════════════════════════════════════════════
+function catatData() {
+  playBeep(880, 0.1, 0.3);
+  const f = FLUIDS[state.fluid];
+  const b = BALLS[state.ball];
+  const eta = getEtaWithTemp(f.eta, state.temp);
+  const vt = calcVtTheoretical();
+  const vs = Math.abs(state.vSimulated);
+  const selisih = vt > 0 ? Math.abs((vs-vt)/vt*100).toFixed(2) : 'N/A';
+
+  lkpdCount++;
+  lkpdData.push({
+    no: lkpdCount,
+    fluid: f.name, ball: b.name,
+    r: state.radius.toFixed(2),
+    rhob: b.rho, rhof: f.rho,
+    eta: eta.toFixed(2),
+    vt: vt > 0 ? vt.toFixed(2) : 'Terapung',
+    vs: vs.toFixed(2),
+    selisih: selisih,
+  });
+  renderLkpd();
+}
+
+function renderLkpd() {
+  const tbody = document.getElementById('lkpd-body');
+  if(lkpdData.length===0) {
+    tbody.innerHTML = '<tr><td colspan="10" class="empty-lkpd">— Belum ada data tercatat. Jalankan simulasi dan klik "Catat Data" —</td></tr>';
+    return;
+  }
+  tbody.innerHTML = lkpdData.map((d,i)=>`
+    <tr class="${i===lkpdData.length-1?'highlight':''}">
+      <td>${d.no}</td><td>${d.fluid}</td><td>${d.ball}</td>
+      <td>${d.r}</td><td>${d.rhob}</td><td>${d.rhof}</td>
+      <td>${d.eta}</td><td>${d.vt}</td><td>${d.vs}</td>
+      <td>${d.selisih}${d.selisih!=='N/A'&&d.selisih!=='Terapung'?'%':''}</td>
+    </tr>`).join('');
+}
+
+function clearData() {
+  playReset();
+  lkpdData = []; lkpdCount = 0;
+  renderLkpd();
+}
+
+// ═══════════════════════════════════════════════
+//  REFLEKSI — CETAK PDF
+// ═══════════════════════════════════════════════
+function cetakLaporanRefleksi() {
+  playBeep(660, 0.1, 0.4);
+
+  const ans = [1,2,3,4].map(i => {
+    const el = document.getElementById('ref-ans-'+i);
+    return el ? el.value.trim() : '';
+  });
+
+  const unanswered = ans.filter(a => a === '').length;
+  if (unanswered > 0) {
+    const ok = confirm(`⚠️ ${unanswered} pertanyaan masih kosong.\nLanjutkan cetak laporan tanpa jawaban tersebut?`);
+    if (!ok) return;
+  }
+
+  // Build LKPD table rows
+  const lkpdRows = lkpdData.length === 0
+    ? `<tr><td colspan="10" style="text-align:center;color:#888;padding:12px">— Belum ada data LKPD —</td></tr>`
+    : lkpdData.map((d,i) => `
+      <tr style="background:${i%2===0?'#f9fafb':'#fff'}">
+        <td>${d.no}</td><td>${d.fluid}</td><td>${d.ball}</td>
+        <td>${d.r}</td><td>${d.rhob}</td><td>${d.rhof}</td>
+        <td>${d.eta}</td><td>${d.vt}</td><td>${d.vs}</td>
+        <td>${d.selisih}${d.selisih!=='N/A'&&d.selisih!=='Terapung'?'%':''}</td>
+      </tr>`).join('');
+
+  const qLabels = [
+    'Analisis Diagram Gaya (W, Fₐ, Fₛ) dari Awal hingga Kecepatan Terminal',
+    'Pengaruh Suhu Fluida terhadap η dan vₜ',
+    'Faktor Ideal yang Diabaikan Hukum Stokes',
+    'Aplikasi Viskositas Oli SAE pada Suhu Ekstrem'
+  ];
+  const qTexts = [
+    'Saat bola besi baru dijatuhkan ke dalam fluida, ia bergerak dipercepat. Namun, setelah beberapa saat, kecepatannya menjadi konstan (Kecepatan Terminal). Analisis perubahan yang terjadi pada Diagram Gaya (W, FA, dan Fs) dari awal bola dijatuhkan hingga mencapai kecepatan konstan tersebut!',
+    'Berdasarkan eksperimen yang kamu lakukan, bagaimana pengaruh Suhu Fluida terhadap nilai Koefisien Viskositas (η) dan Kecepatan Terminal (vt) bola? Jelaskan hubungan logis di antara ketiganya!',
+    'Jika kamu menemukan nilai Selisih (%) antara Kecepatan Simulasi dan Perhitungan Teoritis tidak bernilai 0%, faktor-faktor ideal apa saja di dunia nyata yang diabaikan oleh rumus Hukum Stokes? (Petunjuk: Hubungkan dengan ukuran wadah/tabung)',
+    'Produsen oli kendaraan membuat tingkat kekentalan yang berbeda (SAE 10W-30 dan SAE 20W-50). Mengapa kendaraan yang beroperasi di daerah bersuhu ekstrem membutuhkan spesifikasi viskositas oli yang berbeda? Hubungkan dengan hasil eksperimenmu!'
+  ];
+
+  const refleksiHTML = qLabels.map((label, i) => `
+    <div style="margin-bottom:20px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden">
+      <div style="background:#f1f5f9;padding:10px 14px;border-bottom:1px solid #e2e8f0">
+        <div style="font-size:9px;color:#6366f1;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px">Pertanyaan ${i+1} — ${label}</div>
+        <div style="font-size:11.5px;color:#334155;line-height:1.6;font-style:italic">${qTexts[i]}</div>
+      </div>
+      <div style="padding:10px 14px;min-height:64px;background:#fff">
+        <div style="font-size:12px;color:${ans[i]?'#1e293b':'#94a3b8'};line-height:1.7;white-space:pre-wrap">${ans[i] || '(Belum dijawab)'}</div>
+      </div>
+    </div>`).join('');
+
+  const now = new Date();
+  const tgl = now.toLocaleDateString('id-ID',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const jam = now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+
+  const html = `<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<title>Laporan LKPD & Refleksi — Lab Maya Viskositas</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; color: #1e293b; background: #fff; }
+  .page { max-width: 780px; margin: 0 auto; padding: 28px 32px; }
+  .kop { display:flex; align-items:center; gap:14px; border-bottom:2px solid #1e40af; padding-bottom:12px; margin-bottom:16px; }
+  .kop-icon { font-size:36px; }
+  .kop-title { font-size:18px; font-weight:700; color:#1e40af; letter-spacing:0.5px; }
+  .kop-sub { font-size:11px; color:#64748b; margin-top:3px; }
+  .kop-date { margin-left:auto; text-align:right; font-size:10.5px; color:#64748b; line-height:1.6; }
+  .section-title {
+    font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
+    color:#1e40af; border-left:3px solid #1e40af; padding-left:9px;
+    margin: 18px 0 10px;
+  }
+  table { width:100%; border-collapse:collapse; font-size:10.5px; margin-bottom:6px; }
+  th { background:#1e40af; color:#fff; padding:7px 8px; text-align:center; font-weight:600; }
+  td { padding:6px 8px; border:1px solid #e2e8f0; text-align:center; }
+  .empty { color:#94a3b8; font-style:italic; }
+  .footer { margin-top:28px; padding-top:14px; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; font-size:10px; color:#94a3b8; }
+  .sign-box { text-align:center; }
+  .sign-line { width:150px; border-top:1px solid #334155; margin:40px auto 4px; }
+  .sign-label { font-size:10px; color:#64748b; }
+  @media print {
+    body { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .no-print { display:none; }
+  }
+</style>
+</head><body>
+<div class="page">
+  <div class="kop">
+    <div class="kop-icon">⚗️</div>
+    <div>
+      <div class="kop-title">Lab Maya Viskositas & Fluida Statis</div>
+      <div class="kop-sub">Laporan Kegiatan Praktikum & Refleksi Ilmiah · Fisika SMA Fase F</div>
+    </div>
+    <div class="kop-date">Dicetak: ${tgl}<br>${jam} WIB</div>
+  </div>
+
+  <div class="section-title">📊 Data LKPD Eksperimen</div>
+  <table>
+    <thead>
+      <tr>
+        <th>No</th><th>Fluida</th><th>Bola</th>
+        <th>r (mm)</th><th>ρ_b</th><th>ρ_f</th>
+        <th>η (Pa·s)</th><th>v_t Teori</th><th>v Sim.</th><th>Selisih</th>
+      </tr>
+    </thead>
+    <tbody>${lkpdRows}</tbody>
+  </table>
+
+  <div class="section-title">✍️ Refleksi Ilmiah</div>
+  ${refleksiHTML}
+
+  <div class="footer">
+    <div>Lab Maya Viskositas · SMA Fase F · © 2025</div>
+    <div style="display:flex;gap:60px">
+      <div class="sign-box">
+        <div class="sign-line"></div>
+        <div class="sign-label">Siswa</div>
+      </div>
+      <div class="sign-box">
+        <div class="sign-line"></div>
+        <div class="sign-label">Guru Fisika</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>window.onload=()=>window.print();<\/script>
+</body></html>`;
+
+  const w = window.open('', '_blank', 'width=860,height=900');
+  if (w) { w.document.write(html); w.document.close(); }
+  else alert('Aktifkan pop-up untuk mencetak laporan.');
+}
+
+
+function switchTab(name) {
+  playClick();
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.getElementById('panel-'+name).classList.add('active');
+  if(name==='aktivitas'){ resizeCanvas(); if(!state.running) drawIdle(); }
+}
+
+function showSection(sec) {
+  playClick();
+  document.querySelectorAll('.panduan-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.sidebar-item').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+sec).classList.add('active');
+  document.getElementById('sid-'+sec).classList.add('active');
+  // Scroll panduan-main ke atas saat pindah section
+  const main = document.querySelector('.panduan-main');
+  if(main) main.scrollTop = 0;
+}
+
+// ═══════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════
+// ═══════════════════════════════════════════════
+//  SPLASH SCREEN
+// ═══════════════════════════════════════════════
+function playSplashIntro() {
+  try {
+    if(AC.state==='suspended') AC.resume();
+    // Rising chord sweep
+    const notes = [220, 330, 440, 550, 660, 880];
+    notes.forEach((freq,i)=>{
+      setTimeout(()=>{
+        const o = AC.createOscillator();
+        const g = AC.createGain();
+        o.connect(g); g.connect(AC.destination);
+        o.type = 'sine'; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.18, AC.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime+0.4);
+        o.start(); o.stop(AC.currentTime+0.4);
+      }, i*120);
+    });
+  } catch(e){}
+}
+
+function playSplashReady() {
+  try {
+    // Ding-dong chime
+    [880, 1100, 1320].forEach((f,i)=>{
+      setTimeout(()=>playBeep(f, 0.35, 0.25, 'sine'), i*150);
+    });
+  } catch(e){}
+}
+
+function playEnterLab() {
+  try {
+    [660, 880, 1100, 1320, 1760].forEach((f,i)=>{
+      setTimeout(()=>playBeep(f, 0.15, 0.3, 'sine'), i*60);
+    });
+  } catch(e){}
+}
+
+// Spawn floating particles
+function initParticles() {
+  const container = document.getElementById('splashParticles');
+  for(let i=0;i<18;i++){
+    const p = document.createElement('div');
+    p.className = 'sp';
+    p.style.left = Math.random()*100+'%';
+    p.style.width = p.style.height = (3+Math.random()*6)+'px';
+    p.style.animationDuration = (4+Math.random()*6)+'s';
+    p.style.animationDelay = (-Math.random()*8)+'s';
+    p.style.opacity = (0.3+Math.random()*0.5);
+    p.style.background = ['rgba(255,200,100,0.7)','rgba(255,255,255,0.6)','rgba(255,140,80,0.6)'][Math.floor(Math.random()*3)];
+    container.appendChild(p);
+  }
+}
+
+const LOAD_STEPS = [
+  {label:'Memuat font & aset…',      pct:15},
+  {label:'Menginisialisasi fisika…',  pct:35},
+  {label:'Menyiapkan simulator…',     pct:55},
+  {label:'Memuat data fluida…',       pct:72},
+  {label:'Mengkonfigurasi audio…',    pct:88},
+  {label:'Siap!',                     pct:100},
+];
+
+function runLoadSequence() {
+  const fill = document.getElementById('splashFill');
+  const label = document.getElementById('splashLabel');
+  const pct = document.getElementById('splashPct');
+  const btn = document.getElementById('btnMulai');
+  let step = 0;
+
+  function nextStep(){
+    if(step >= LOAD_STEPS.length) return;
+    const s = LOAD_STEPS[step++];
+    fill.style.width = s.pct+'%';
+    label.textContent = s.label;
+    pct.textContent = s.pct+'%';
+    if(s.pct===100){
+      playSplashReady();
+      setTimeout(()=>{
+        label.textContent = 'LABORATORIUM SIAP ✓';
+        btn.style.display = 'block';
+        // Pulse the button
+        btn.animate([
+          {boxShadow:'0 8px 30px rgba(0,0,0,0.3), 0 0 20px rgba(255,200,100,0.4)'},
+          {boxShadow:'0 8px 30px rgba(0,0,0,0.3), 0 0 40px rgba(255,200,100,0.8)'},
+          {boxShadow:'0 8px 30px rgba(0,0,0,0.3), 0 0 20px rgba(255,200,100,0.4)'},
+        ], {duration:1800, iterations:Infinity});
+      }, 300);
+      return;
+    }
+    const delay = 280 + Math.random()*250;
+    setTimeout(nextStep, delay);
+  }
+  setTimeout(nextStep, 600);
+}
+
+function enterLab() {
+  if(AC.state==='suspended') AC.resume();
+  playEnterLab();
+  const splash = document.getElementById('splash');
+  splash.classList.add('hiding');
+  setTimeout(()=>{
+    splash.style.display='none';
+    resizeCanvas();
+    updateDataPanel();
+    drawIdle();
+  }, 650);
+}
+
+window.addEventListener('load', ()=>{
+  initParticles();
+  playSplashIntro();
+  runLoadSequence();
+});
+</script>
+</body>
+</html>
